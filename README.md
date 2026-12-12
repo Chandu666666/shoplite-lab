@@ -1,0 +1,1 @@
+## Session 1: Inspection with following line under it: Read-only review of ShopLite. Findings live in docs/. 

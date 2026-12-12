@@ -1,0 +1,20 @@
+# .NET build output
+bin/
+obj/
+*.user
+.vs/
+
+# Angular and Node.js
+node_modules/
+dist/
+.angular/
+
+# Editor and AI tool settings
+.vscode/*
+!.vscode/extensions.json
+.cursor/
+
+# Local settings and secrets
+*.env
+.env.*
+appsettings.*.local.json
