@@ -1,0 +1,12 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\client",
+    "\\client\\shoplite-client",
+    "\\client\\shoplite-client\\src",
+    "\\client\\shoplite-client\\src\\app",
+    "\\client\\shoplite-client\\src\\app\\orders"
+  ],
+  "SelectedNode": "\\client\\shoplite-client\\src\\app\\orders\\order-list.component.ts",
+  "PreviewInSolutionExplorer": false
+}

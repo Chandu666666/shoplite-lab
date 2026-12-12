@@ -1,0 +1,10 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #202833; }
+main { max-width: 1050px; margin: 32px auto; padding: 0 20px; }
+header { background: #183153; color: white; padding: 18px 24px; }
+nav a { color: white; margin-right: 18px; text-decoration: none; }
+.card { background: white; border: 1px solid #dce2e8; border-radius: 8px; padding: 18px; margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; background: white; }
+th, td { padding: 10px; border-bottom: 1px solid #e5e9ed; text-align: left; }
+th { background: #eaf0f6; }
+.error { color: #a32121; }
