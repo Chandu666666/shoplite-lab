@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ShopLite.Web.Services;
 using ShopLite.Web.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,7 @@ builder.Services.AddDbContext<ShopLiteDbContext>(options => options.UseSqlServer
 builder.Services.AddCors(options => options.AddPolicy("AngularClient", policy =>
     policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
 
+builder.Services.AddScoped<IOrderPricing, OrderPricing>();
 var app = builder.Build();
 app.UseHttpsRedirection();
 app.UseCors("AngularClient");

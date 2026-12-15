@@ -161,3 +161,4 @@ C:\Labs\ShopLite\src\ShopLite.Web\obj\Debug\net11.0\refint\ShopLite.Web.dll
 C:\Labs\ShopLite\src\ShopLite.Web\obj\Debug\net11.0\ShopLite.Web.pdb
 C:\Labs\ShopLite\src\ShopLite.Web\obj\Debug\net11.0\ShopLite.Web.genruntimeconfig.cache
 C:\Labs\ShopLite\src\ShopLite.Web\obj\Debug\net11.0\ref\ShopLite.Web.dll
+C:\Labs\ShopLite\src\ShopLite.Web\obj\Debug\net11.0\staticwebassets.upToDateCheck.txt
