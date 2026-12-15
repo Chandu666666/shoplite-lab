@@ -19,23 +19,26 @@ public class OrdersController : Controller
 
     public async Task<IActionResult> Details(int id)
     {
-        var order = await _db.Orders
-            .Include(o => o.Lines)
-            .FirstOrDefaultAsync(o => o.Id == id);
+        var order = await _db.FindWithLinesAsync(id);
         if (order == null) return NotFound();
 
         decimal subtotal = _pricing.Subtotal(order);
         ViewBag.Total = _pricing.TotalWithTax(subtotal, 0);
-        return View(order);
+        return Json(new
+        {
+            order.Id,
+            order.CustomerName,
+            order.Status,
+            Subtotal = subtotal,
+            Total = ViewBag.Total
+        });
     }
 
     [HttpPost]
     public async Task<IActionResult> Checkout(
         int id, string code)
     {
-        var order = await _db.Orders
-            .Include(o => o.Lines)
-            .FirstOrDefaultAsync(o => o.Id == id);
+        var order = await _db.FindWithLinesAsync(id);
         if (order == null) return NotFound();
         if (order.Status == 3) return BadRequest("Closed");
 

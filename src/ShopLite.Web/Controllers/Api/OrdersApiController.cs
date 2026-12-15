@@ -29,7 +29,7 @@ public class OrdersApiController(ShopLiteDbContext db) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var order = await _db.Orders.Include(x => x.Lines).AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+        var order = await _db.FindWithLinesAsync(id);
         if (order == null) return NotFound();
         return Ok(new { order.Id, order.CustomerName, order.Status, order.Total, order.Lines });
     }
@@ -37,7 +37,7 @@ public class OrdersApiController(ShopLiteDbContext db) : ControllerBase
     [HttpPost("{id:int}/checkout")]
     public async Task<IActionResult> Checkout(int id, [FromQuery] string? code)
     {
-        var order = await _db.Orders.Include(x => x.Lines).FirstOrDefaultAsync(x => x.Id == id);
+        var order = await _db.FindWithLinesAsync(id);
         if (order == null) return NotFound();
         if (order.Status == 3) return BadRequest(new { message = "Order is closed." });
 
