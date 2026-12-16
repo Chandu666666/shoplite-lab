@@ -2,7 +2,7 @@ namespace ShopLite.Web.Services;
 
 // Deliberately concrete dependency for the Session 1 tight-coupling discussion.
 // Safe teaching stub: it writes to the console and never sends real email.
-public class SmtpMailer(string host)
+public class SmtpMailer(string host) : IMailer
 {
     public Task SendAsync(string recipient, string message)
     {

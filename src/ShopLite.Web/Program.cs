@@ -13,6 +13,10 @@ builder.Services.AddCors(options => options.AddPolicy("AngularClient", policy =>
     policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddScoped<IOrderPricing, OrderPricing>();
+
+builder.Services.AddScoped<IMailer>(sp => new SmtpMailer(builder.Configuration["Mail:Host"] ?? "smtp.example.com"));
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 var app = builder.Build();
 app.UseHttpsRedirection();
 app.UseCors("AngularClient");

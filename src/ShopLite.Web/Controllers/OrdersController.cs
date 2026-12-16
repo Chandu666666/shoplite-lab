@@ -9,13 +9,18 @@ public class OrdersController : Controller
 {
     private readonly ShopLiteDbContext _db;
     private readonly IOrderPricing _pricing;
+    private readonly IOrderService _orders;
 
     public OrdersController(
-        ShopLiteDbContext db, IOrderPricing pricing)
+            ShopLiteDbContext db,
+            IOrderPricing pricing,
+            IOrderService orders)
     {
         _db = db;
         _pricing = pricing;
+        _orders = orders;
     }
+
 
     public async Task<IActionResult> Details(int id)
     {
@@ -36,24 +41,14 @@ public class OrdersController : Controller
 
     [HttpPost]
     public async Task<IActionResult> Checkout(
-        int id, string code)
+         int id, string code)
     {
-        var order = await _db.FindWithLinesAsync(id);
-        if (order == null) return NotFound();
-        if (order.Status == 3) return BadRequest("Closed");
-
-        decimal subtotal = _pricing.Subtotal(order);
-        decimal discountAmount = _pricing.Discount(
-            subtotal, code, order.Lines.Count);
-
-        order.Total = _pricing.TotalWithTax(
-            subtotal, discountAmount);
-        order.Status = 2;
-        await _db.SaveChangesAsync();
-
-        var mailer = new SmtpMailer("smtp.example.com");
-        await mailer.SendAsync(order.CustomerEmail,
-            $"Order {order.Id} total: {order.Total:C}");
+        var result = await _orders.CheckoutAsync(id, code);
+        if (result == CheckoutOutcome.NotFound)
+            return NotFound();
+        if (result == CheckoutOutcome.Closed)
+            return BadRequest("Closed");
         return RedirectToAction(nameof(Details), new { id });
     }
+
 }
