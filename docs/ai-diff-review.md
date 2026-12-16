@@ -1,0 +1,4 @@
+ID	| File |	Line(s) |	Quoted code	Why it duplicates | verdict
+U-01 – Unverified	| src/ShopLite.Web/Controllers/Api/OrdersApiController.cs	| 37–40 (Checkout) |	"public async Task<IActionResult> Checkout(int id, [FromQuery] string? code)
+
+var order = await _db.FindWithLinesAsync(id);"	Requires further inspection. Inspect the complete OrdersApiController.Checkout() method, particularly the code following the order-status validation. Compare its subtotal calculation, discount conditions and tax calculation against OrderPricing.Subtotal() (lines 190–196), OrderPricing.Discount() (lines 198–206) and OrderPricing.TotalWithTax() (lines 208–212). The API checkout may still contain the original pricing implementation instead of using the newly introduced shared pricing service. The supplied diff does not expose enough of this method to confirm duplication. | Verified that the code is duplicated in OrdersController and OrdersApiController

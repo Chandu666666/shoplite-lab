@@ -14,6 +14,8 @@ Tags: S2 = backend refactor, S3 = frontend refactor.
 | D-05 | Feature envy | order total | 4 | S2 | Open |
 | D-07 | Duplicate block | list helper | 4 | S3 | Open |
 | D-08 | Magic number | 500, status | 3 | S3 | Open |
+| D-09 | Duplicate block | OrdersApiController.cs , line 37-40 | 3 | S2 | Open |
+
 
 ## Evidence (file and code location from the verified review)
 
@@ -25,3 +27,4 @@ Tags: S2 = backend refactor, S3 = frontend refactor.
 - **D-06:** `order-list.component.ts` and `product-list.component.ts` — repeated `HttpClient` API base URL.
 - **D-07:** `order-list.component.ts` and `product-list.component.ts` — duplicated `statusLabel()` and `formatTotal()` helpers.
 - **D-08:** `order-list.component.ts` and `product-list.component.ts` — hard-coded threshold `500` and status values `1`, `2`, and `3`.
+- **D-09:** `OrdersApiController.cs` and `OrdersController.cs` — duplicated subtotal, discount and tax calculations.
