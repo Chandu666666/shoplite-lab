@@ -3,6 +3,14 @@
   "WorkspaceRootPath": "C:\\Labs\\ShopLite\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{1F6BE20C-5413-471F-971A-81DCEAE38992}|tests\\ShopLite.Tests\\ShopLite.Tests.csproj|c:\\labs\\shoplite\\tests\\shoplite.tests\\shoplitefactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1F6BE20C-5413-471F-971A-81DCEAE38992}|tests\\ShopLite.Tests\\ShopLite.Tests.csproj|solutionrelative:tests\\shoplite.tests\\shoplitefactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1F6BE20C-5413-471F-971A-81DCEAE38992}|tests\\ShopLite.Tests\\ShopLite.Tests.csproj|c:\\labs\\shoplite\\tests\\shoplite.tests\\orderscharacterizationtests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1F6BE20C-5413-471F-971A-81DCEAE38992}|tests\\ShopLite.Tests\\ShopLite.Tests.csproj|solutionrelative:tests\\shoplite.tests\\orderscharacterizationtests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Labs\\ShopLite\\client\\shoplite-client\\src\\app\\orders\\order-list.component.ts||{0F2454B1-A556-402D-A7D0-1FDE7F99DEE0}",
       "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:client\\shoplite-client\\src\\app\\orders\\order-list.component.ts||{0F2454B1-A556-402D-A7D0-1FDE7F99DEE0}"
     },
@@ -23,6 +31,34 @@
             {
               "$type": "Document",
               "DocumentIndex": 1,
+              "Title": "OrdersCharacterizationTests.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\tests\\ShopLite.Tests\\OrdersCharacterizationTests.cs",
+              "RelativeDocumentMoniker": "tests\\ShopLite.Tests\\OrdersCharacterizationTests.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\tests\\ShopLite.Tests\\OrdersCharacterizationTests.cs",
+              "RelativeToolTip": "tests\\ShopLite.Tests\\OrdersCharacterizationTests.cs",
+              "ViewState": "AgIAABEAAAAAAAAAAAAmwCAAAAAzAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T04:50:42.58Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ShopLiteFactory.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\tests\\ShopLite.Tests\\ShopLiteFactory.cs",
+              "RelativeDocumentMoniker": "tests\\ShopLite.Tests\\ShopLiteFactory.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\tests\\ShopLite.Tests\\ShopLiteFactory.cs",
+              "RelativeToolTip": "tests\\ShopLite.Tests\\ShopLiteFactory.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T04:50:00.337Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
               "Title": "package.json",
               "DocumentMoniker": "C:\\Labs\\ShopLite\\client\\shoplite-client\\package.json",
               "RelativeDocumentMoniker": "client\\shoplite-client\\package.json",
@@ -31,12 +67,11 @@
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
               "WhenOpened": "2026-12-12T06:14:53.154Z",
-              "EditorCaption": "",
               "OwnerCaption": "%3"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 2,
               "Title": "order-list.component.ts",
               "DocumentMoniker": "C:\\Labs\\ShopLite\\client\\shoplite-client\\src\\app\\orders\\order-list.component.ts",
               "RelativeDocumentMoniker": "client\\shoplite-client\\src\\app\\orders\\order-list.component.ts",
