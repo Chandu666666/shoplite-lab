@@ -1,15 +1,7 @@
 
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-
-interface OrderRow {
-    id: number;
-    customerName: string;
-    status: number;
-    total: number;
-    lineCount: number;
-}
+import { OrderRow, OrderService } from './order.service';
 
 @Component({
     selector: 'app-order-list',
@@ -18,14 +10,13 @@ interface OrderRow {
     templateUrl: './order-list.component.html',
 })
 export class OrderListComponent implements OnInit {
-    private http = inject(HttpClient);
+    private readonly orderService = inject(OrderService);
     private cdr = inject(ChangeDetectorRef);
 
     orders: OrderRow[] = [];
     error = '';
-
     ngOnInit(): void {
-        this.http.get<OrderRow[]>('https://localhost:5001/api/orders').subscribe({
+        this.orderService.getOrders().subscribe({
             next: (rows) => {
                 this.orders = rows;
                 this.cdr.markForCheck();

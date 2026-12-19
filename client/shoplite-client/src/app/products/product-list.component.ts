@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 
 interface ProductRow {
   id: number;
@@ -18,17 +18,26 @@ interface ProductRow {
 })
 export class ProductListComponent implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
+
   products: ProductRow[] = [];
   error = '';
 
   ngOnInit(): void {
-    this.http.get<ProductRow[]>('https://localhost:5001/api/products').subscribe({
-      next: (rows) => (this.products = rows),
-      error: () => (this.error = 'Could not load products. Check that the API is running.'),
-    });
+    this.http.get<ProductRow[]>('https://localhost:5001/api/products')
+      .subscribe({
+        next: (rows) => {
+          this.products = rows;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error('Products API error:', err);
+          this.error = 'Could not load products. Check that the API is running.';
+          this.cdr.markForCheck();
+        },
+      });
   }
 
-  // Intentional duplicate helper: same implementation as order-list.component.ts.
   statusLabel(status: number): string {
     if (status === 1) return 'Open';
     if (status === 2) return 'Paid';
@@ -36,7 +45,6 @@ export class ProductListComponent implements OnInit {
     return 'Unknown';
   }
 
-  // Intentional duplicate helper: same implementation as order-list.component.ts.
   formatTotal(value: number): string {
     return '$' + (Math.round(value * 100) / 100).toFixed(2);
   }

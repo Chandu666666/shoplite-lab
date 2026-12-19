@@ -1,0 +1,12 @@
+ShopLite
+OrdersProducts
+Products
+Product	Category	Price	Stock	Availability
+Wireless Mouse	Accessories	$24.99	45	Open
+Keyboard	Accessories	$59.00	20	Open
+Monitor	Displays	$249.00	12	Open
+USB-C Hub	Accessories	$39.50	31	Open
+Laptop Stand	Office	$45.00	18	Open
+Webcam	Video	$89.00	9	Open
+Microphone	Audio	$129.00	7	Open
+
