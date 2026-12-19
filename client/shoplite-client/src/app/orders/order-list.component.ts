@@ -36,7 +36,7 @@ export class OrderListComponent implements OnInit {
         return 'Unknown';
     }
 
-    formatTotal(value: number): string {
+    money(value: number): string {
         return '$' + (Math.round(value * 100) / 100).toFixed(2);
     }
 
