@@ -1,0 +1,2 @@
+<td>#{{ order.id }}</td><td>{{ order.customerName }}</td><td>{{ order.status | statusLabel }}</td>
+<td>{{ order.lineCount }}</td><td>{{ order.total | money }} <strong *ngIf="isLarge(order)">(Large)</strong></td>

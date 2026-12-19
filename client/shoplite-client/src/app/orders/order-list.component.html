@@ -3,10 +3,7 @@
   <p *ngIf="error" class="error">{{ error }}</p>
   <table *ngIf="orders.length">
     <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Lines</th><th>Total</th></tr></thead>
-    <tbody><tr *ngFor="let order of orders">
-      <td>#{{ order.id }}</td><td>{{ order.customerName }}</td><td>{{ statusLabel(order.status) }}</td>
-      <td>{{ order.lineCount }}</td><td>{{ money(order.total) }} <strong *ngIf="isLarge(order)">(Large)</strong></td>
-    </tr></tbody>
+    <tbody><tr appOrderRow *ngFor="let order of orders" [order]="order"></tr></tbody>
   </table>
   <p *ngIf="!orders.length && !error">Loading orders…</p>
 </section>

@@ -2,11 +2,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { OrderRow, OrderService } from './order.service';
+import { OrderRowComponent } from './order-row.component';
 
 @Component({
     selector: 'app-order-list',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, OrderRowComponent],
     templateUrl: './order-list.component.html',
 })
 export class OrderListComponent implements OnInit {
@@ -27,20 +28,5 @@ export class OrderListComponent implements OnInit {
                 this.cdr.markForCheck();
             },
         });
-    }
-
-    statusLabel(status: number): string {
-        if (status === 1) return 'Open';
-        if (status === 2) return 'Paid';
-        if (status === 3) return 'Closed';
-        return 'Unknown';
-    }
-
-    money(value: number): string {
-        return '$' + (Math.round(value * 100) / 100).toFixed(2);
-    }
-
-    isLarge(order: OrderRow): boolean {
-        return order.total > 500;
     }
 }
