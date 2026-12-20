@@ -4,19 +4,65 @@
   "newProjectRoot": "projects",
   "projects": {
     "shoplite-client": {
-      "projectType": "application", "root": "", "sourceRoot": "src",
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
-          "options": {"outputPath": "dist/shoplite-client", "index": "src/index.html", "browser": "src/main.ts", "polyfills": ["zone.js"], "tsConfig": "tsconfig.app.json", "assets": [], "styles": ["src/styles.css"]},
-          "configurations": {"production": {"outputHashing": "all"}, "development": {"optimization": false, "extractLicenses": false, "sourceMap": true}},
+          "options": {
+            "outputPath": "dist/shoplite-client",
+            "index": "src/index.html",
+            "browser": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "tsconfig.app.json",
+            "assets": [],
+            "styles": [
+              "src/styles.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
           "defaultConfiguration": "development"
         },
-        "serve": {"builder": "@angular/build:dev-server", "configurations": {"production": {"buildTarget": "shoplite-client:build:production"}, "development": {"buildTarget": "shoplite-client:build:development"}}, "defaultConfiguration": "development"}
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "shoplite-client:build:production"
+            },
+            "development": {
+              "buildTarget": "shoplite-client:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
+          }
+        }
       }
     }
   },
   "cli": {
-    "analytics": false
+    "analytics": false,
+    "schematicCollections": [
+      "angular-eslint"
+    ]
   }
 }

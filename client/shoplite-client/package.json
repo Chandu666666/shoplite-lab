@@ -5,7 +5,8 @@
   "scripts": {
     "start": "ng serve --host 0.0.0.0",
     "build": "ng build",
-    "typecheck": "tsc -p tsconfig.app.json --noEmit"
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "lint": "ng lint"
   },
   "dependencies": {
     "@angular/animations": "^22.0.0",
@@ -23,7 +24,11 @@
     "@angular/build": "^22.0.0",
     "@angular/cli": "^22.0.0",
     "@angular/compiler-cli": "^22.0.0",
-    "typescript": "~6.0.0"
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "22.8.0",
+    "eslint": "^10.14.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0"
   },
   "engines": {
     "node": ">=26.0.0"
