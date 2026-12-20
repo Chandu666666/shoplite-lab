@@ -1,0 +1,9 @@
+ShopLite
+OrdersProducts
+Orders
+Order	Customer	Status	Lines	Total
+#1	Alex Morgan	Open	2	$0.00
+#2	Jamie Lee	Paid	2	$0.00
+#3	Taylor Reed	Closed	1	$0.00
+#4	Casey Brooks	Open	2	$0.00
+
