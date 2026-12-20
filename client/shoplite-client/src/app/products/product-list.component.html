@@ -3,10 +3,7 @@
   <p *ngIf="error" class="error">{{ error }}</p>
   <table *ngIf="products.length">
     <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Availability</th></tr></thead>
-    <tbody><tr *ngFor="let product of products">
-      <td>{{ product.name }}</td><td>{{ product.category }}</td><td>{{ formatTotal(product.price) }}</td>
-      <td>{{ product.stock }}</td><td>{{ isLowStock(product) ? 'Low' : statusLabel(1) }}</td>
-    </tr></tbody>
+    <tbody><tr appProductRow *ngFor="let product of products" [product]="product"></tr></tbody>
   </table>
   <p *ngIf="!products.length && !error">Loading products…</p>
 </section>

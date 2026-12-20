@@ -1,0 +1,5 @@
+<td>{{ product.name }}</td>
+<td>{{ product.category }}</td>
+<td>{{ product.price | money }}</td>
+<td>{{ product.stock }}</td>
+<td>{{ isLowStock(product) ? 'Low' : (1 | statusLabel) }}</td>
