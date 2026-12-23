@@ -1,0 +1,9 @@
+[
+  { "orderId": 2, "code": "SAVE10", "expected": 400 },
+  { "orderId": 999, "code": "SAVE10", "expected": 404 },
+  { "orderId": 0, "code": "SAVE10", "expected": 404 },
+  { "orderId": 1, "code": "ABCDEFGHIJKLMNOPQRSTU", "expected": 400 },
+  { "orderId": 1, "code": "ABCDEFGHIJKLMNOPQRS", "expected": 302 },
+  { "orderId": 1, "code": "SAVE10", "expected": 409 },
+  { "orderId": 3, "code": "", "expected": 302 }
+]

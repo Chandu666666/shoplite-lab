@@ -1,0 +1,1020 @@
+
+
+===== word/document.xml =====
+P0001 [AEWRAWSessionHeading]
+Session 2
+P0002 [AEWRAWSessionHeading]
+AI-Assisted Refactoring of C# and ASP.NET Core MVC
+P0003 [AEWRAWMainContent]
+
+P0004 [AEWRAWMainContent] || IMG Picture 1 blips=rId7
+
+P0005 [AEWRAWMainContent]
+
+P0006 [AEWRAWObjectiveHeading]
+Learning Objectives
+P0007 [AEWRAWMainContent]
+In this session, students will learn to:
+P0008 [AEWRAWBulletList]
+Explain safe refactoring moves for C# on ASP.NET Core MVC
+P0009 [AEWRAWBulletList]
+Describe extract-method, extract-class, and dependency-injection cleanups
+P0010 [AEWRAWBulletList]
+Identify C# refactors proposed by GitHub Copilot and Cursor IDE that students then edit
+P0011 [AEWRAWBulletList]
+Distinguish the before-and-after maintainability of controllers and services
+P0012 [AEWRAWBulletList]
+Organize a verified backend refactor set with tests and Git history
+P0013 [AEWRAWMainContent]
+
+P0014 [AEWRAWMainContent]
+A debt register is only useful when someone starts paying it down, and paying it down is risky because every edit can break a working feature. The safest way to improve a backend is to change its structure in small steps while its observable behavior stays exactly the same. Learners return to ShopLite with the register from Session 1 in hand and learn how to tell a safe cleanup from a rewrite, how a controller that does everything is split into focused classes and how Visual Studio 2026 performs the mechanical edits without typing mistakes. AI assistants join as drafting partners: GitHub Copilot proposes changes inside the IDE, Cursor IDE edits several files at once and ChatGPT or Claude reads the final diff for anything that was missed. Each proposal is read, edited and verified before it is kept. Thin automated tests lock the HTTP results of the application, so every step can be proved safe by a green test run, and every verified step is saved in Git. By the end, the Orders area of ShopLite has a small controller, a pricing class, a checkout service and a trail of commits that shows exactly what changed.
+P0015 [AEWRAWMainHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.1Refactoring Principles for Server-side C#
+P0016 [AEWRAWMainContent]
+
+P0017 [AEWRAWMainContent]
+Refactoring is the practice of changing the internal structure of code without changing what the code does for its users. It is used because readable code is cheaper to fix, extend and test, and it fits whenever a smell from the Session 1 debt register sits near code that changes often. Figure 2.1 shows the loop that every refactor in this guide follows.
+P0018 [AEWRAWMainContent]
+
+P0019 [AEWRAWMainContent] || IMG Picture 2000 blips=rId9
+
+P0020 [AEWRAWFigureTableCaption]
+Figure 2.1: Safe Refactoring Loop
+P0021 [AEWRAWMainContent]
+
+P0022 [AEWRAWMainContent] || fonts=Courier New
+In Figure 2.1, each move is small enough to review on one screen and is checked against the baseline before it is committed. If the results differ, git restore returns the files to the last commit and the move is retried in a smaller form.
+P0023 [AEWRAWMainContent]
+
+P0024 [AEWRAWSubHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.1.1 Behavior-preserving Edits versus Rewrites
+P0025 [AEWRAWMainContent]
+A behavior-preserving edit changes how code is organized while every observable result stays the same. A rewrite changes the logic itself, even when the new code looks cleaner. The two are told apart by the HTTP contract: the status codes, redirects, response bodies, input names and saved data that clients rely on. Table 2.1 lists the contract items of the ShopLite Orders area.
+P0026 [AEWRAWMainContent]
+
+
+--- TABLE 1 ---
+R0: Contract item | Value in the starter | Checked by
+R1: Missing order | 404 from Details and Checkout | curl.exe here and tests in 2.3.1
+R2: Closed order | 400 with the body Closed | Tests in 2.3.1
+R3: After checkout | 302 redirect to /Orders/Details/{id} | Tests in 2.4
+R4: Form input names | id and code | Tests post the same fields
+R5: JSON keys of /api/orders | id, customerName, status and total | Tests in 2.3.1
+R6: Saved values | Status set to 2 and Total with tax | Tests in 2.4
+R7: Side effect | One email for each successful checkout | Fake mailer in 2.4
+--- END TABLE ---
+
+P0027 [AEWRAWFigureTableCaption]
+Table 2.1: HTTP Contract Items That a Refactor Must Keep
+P0028 [AEWRAWMainContent]
+An AI assistant can propose a rewrite while claiming to refactor, so every suggestion is read before it is kept. Signs that a suggestion is a rewrite and must be rejected are listed as follows:
+P0029 [AEWRAWBulletList]
+It changes a status code, a redirect target or a JSON key.
+P0030 [AEWRAWBulletList] || fonts=Courier New
+It renames an action parameter such as code, which model binding reads by name.
+P0031 [AEWRAWBulletList] || fonts=Courier New
+It flips a comparison such as > 100 to >= 100 or reorders the discount rules.
+P0032 [AEWRAWBulletList]
+It edits files that the prompt did not name.
+P0033 [AEWRAWBulletList]
+It adds a package or changes the database model.
+P0034 [AEWRAWMainContent]
+
+P0035 [AEWRAWMainContent] || fonts=Courier New
+A clean Git tree is the starting point of every move. Running git status before a change proves that the next diff belongs to that change alone, and git restore undoes a failed move at once. A baseline completes the safety net: it is a recorded set of results taken before any edit and compared again after every move. The refactor prompt gives AI tools the same rules that Table 2.1 gives the developer.
+P0036 [AEWRAWMainContent]
+
+P0037 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='refactor-prompt.md'
+Code Snippet 1 demonstrates the implementation of refactor-prompt.md.
+P0038 [AEWRAWMainContent]
+
+P0039 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='docs/prompts/refactor-prompt.md'
+Code Snippet 1: docs/prompts/refactor-prompt.md
+
+--- TABLE 2 ---
+R0: # Refactor promptRefactor the ShopLite lab app (ASP.NET Core MVC, .NET 11).Task: apply ONE move to the selected code: <move>.Rules:- Keep every status code, redirect target, view name,  JSON key and saved value exactly as it is.- Keep action names, routes and parameter names.- Change only the selected code and the members it needs.- Return the changed code and one sentence per change.- Write "Unverified" when you are unsure about behavior.File: <relative path><paste the selected code here>
+--- END TABLE ---
+
+P0040 [AEWRAWMainContent]
+
+P0041 [AEWRAWMainContent] || fonts=Courier New
+In Code Snippet 1, the rules block tells the assistant to keep status codes, routes and parameter names, and the phrase Unverified gives it a safe answer when it is unsure.
+P0042 [AEWRAWMainContent]
+
+P0043 [AEWRAWMainContent]
+Prepare the Branch and Record the Baseline
+P0044 [AEWRAWMainContent]
+Start the refactor work from the Session 1 branch and record the baseline by performing following steps:
+P0045 [AEWRAWNumberedList | num=10/lvl=0] || fonts=Courier New
+In PowerShell, in the C:\Labs\ShopLite folder, enter following commands: git switch s1-inspection and git switch -c s2-backend-refactor.
+P0046 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: Switched to a new branch 's2-backend-refactor'.
+P0047 [AEWRAWNumberedList | num=10/lvl=0] || fonts=Courier New
+Enter following command: git status.
+P0048 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='nothing to commit, working tree clean'
+Expected Result: nothing to commit, working tree clean, so every later change belongs to a move of this branch.
+P0049 [AEWRAWNumberedList | num=10/lvl=0] || fonts=Courier New
+Enter following command to set the connection for the current window: $env:ConnectionStrings__ShopLiteDb = "Server=localhost;Database=ShopLiteDb;Trusted_Connection=True;TrustServerCertificate=True".
+P0050 [AEWRAWNumberedList | num=10/lvl=0] || fonts=Courier New ; COURIER_PUNCT='ShopLite.Web'|'ShopLite.Web'
+Enter following command: dotnet run --project src\ShopLite.Web --launch-profile ShopLite.Web
+P0051 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: Now listening on: https://localhost:5001 (illustrative).
+P0052 [AEWRAWNumberedList | num=10/lvl=0]
+Open a second PowerShell window and navigate to the project folder: cd C:\Labs\ShopLite and run the following commands one at a time:
+P0053 [AEWRAWNumberedList | num=0/lvl=0] || BOLD_PUNCT=ENDCOL:'heck an existing order (ID 1):'
+a. Check an existing order (ID 1):
+P0054 [AEWRAWNumberedList | num=0/lvl=0] || fonts=Courier New ; COURIER_PUNCT='curl.exe -k -s -o NUL -w "%{'
+curl.exe -k -s -o NUL -w "%{http_code}" https://localhost:5001/Orders/Details/1
+P0055 [AEWRAWNumberedList | num=0/lvl=0] || BOLD_PUNCT=ENDCOL:' non-existent order (ID 9999):'
+b. Check a non-existent order (ID 9999):
+P0056 [AEWRAWNumberedList | num=0/lvl=0] || fonts=Courier New ; COURIER_PUNCT='curl.exe -k -s -o NUL -w "%{'
+curl.exe -k -s -o NUL -w "%{http_code}" https://localhost:5001/Orders/Details/9999
+P0057 [AEWRAWNumberedList | num=0/lvl=0] || BOLD_PUNCT=ENDCOL:' non-existent order (ID 9999):'
+c. Submit checkout for a non-existent order (ID 9999):
+P0058 [AEWRAWNumberedList | num=0/lvl=0] || fonts=Courier New ; COURIER_PUNCT='curl.exe -k -s -o NUL -w "%{'
+curl.exe -k -s -o NUL -w "%{http_code}" -X POST -d "id=9999&code=SAVE10" https://localhost:5001/Orders/Checkout
+P0059 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: The commands print 200, 404 and 404 without a line break (illustrative, for a seed database that contains order 1). These three codes are the baseline.
+P0060 [AEWRAWNumberedList | num=10/lvl=0]
+Return to the first window and press Ctrl+C to stop the server.
+P0061 [AEWRAWNumberedList | num=10/lvl=0] || fonts=Courier New ; COURIER_PUNCT='refactor-prompt.md'
+In Visual Studio Code, select File > Open Folder, open C:\Labs\ShopLite, right-click the docs/prompts folder in Explorer, select New File, name it refactor-prompt.md and enter the content of Code Snippet 1. Save the file.
+P0062 [AEWRAWNumberedList | num=10/lvl=0] || fonts=Courier New ; COURIER_PUNCT='git add docs/prompts/refactor-prompt.md'
+In PowerShell, enter following commands: git add docs/prompts/refactor-prompt.md and git commit -m "S2: add refactor prompt".
+P0063 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='1 file changed, 16 '
+Expected Result: 1 file changed, 16 insertions(+) (illustrative).
+P0064 [AEWRAWMainContent]
+Figure 2.2 shows the server console next to the three baseline requests.
+P0065 [AEWRAWMainContent] || IMG Picture 2001 blips=rId10
+
+P0066 [AEWRAWFigureTableCaption]
+Figure 2.2: Baseline Status Codes in PowerShell
+P0067 [AEWRAWMainContent]
+
+P0068 [AEWRAWMainContent]
+In Figure 2.2, the three codes are the values that every later move must reproduce.
+P0069 [AEWRAWMainContent]
+
+P0070 [AEWRAWMainContent] || fonts=Courier New
+Check Point: Run git log --oneline -3. The newest line is S2: add refactor prompt above the Session 1 commits, and the three codes of step 5 are noted for comparison after each later move.
+P0071 [AEWRAWMainContent]
+
+P0072 [AEWRAWSubHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.1.2 Extracting Methods, Renaming, and Adding Guard Clauses in Visual Studio 2026
+P0073 [AEWRAWMainContent]
+
+P0074 [AEWRAWMainContent] || fonts=Courier New
+Visual Studio 2026 includes built-in refactoring commands that rewrite code safely because the compiler understands the program. Extract Method (Ctrl+R, Ctrl+M) moves selected statements into a new method and replaces them with a call. Rename (Ctrl+R, Ctrl+R) changes a name everywhere it is used, and Extract Interface (Ctrl+R, Ctrl+I) creates an interface from a class. All three are also found under Edit > Refactor. A guard clause is an early return that handles a special case first, so that the main path stays flat. The commands are used instead of copy and paste because they update every reference at once, and they apply to the duplicate subtotal loop (D-02) that appears in both actions of OrdersController.
+P0075 [AEWRAWMainContent]
+
+P0076 [AEWRAWMainContent]
+Figure 2.3 shows what Extract Method does to the subtotal loop that appears in both actions.
+P0077 [AEWRAWMainContent]
+
+P0078 [AEWRAWMainContent] || IMG Picture 2002 blips=rId11
+
+P0079 [AEWRAWFigureTableCaption]
+Figure 2.3: Extract Method on the Duplicate Subtotal Loop
+P0080 [AEWRAWMainContent]
+
+P0081 [AEWRAWMainContent] || fonts=Courier New
+In Figure 2.3, both actions call one method named CalculateSubtotal, so a later fix to the calculation is made in one place.
+P0082 [AEWRAWMainContent]
+
+P0083 [AEWRAWMainContent]
+GitHub Copilot Chat can propose the same moves. In Visual Studio 2026, its Interactive mode answers in chat without editing files. Its answer is a draft: the developer compares it with the starter code and keeps only what preserves behavior. Code Snippet 2 and Code Snippet 3 show the target code that the steps below produce, so learners can compare their own result with it.
+P0084 [AEWRAWMainContent]
+
+P0085 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='src/ShopLite.Web/Controllers'
+Add the CalculateSubtotal method to the OrdersController class, below the Checkout action, in the src/ShopLite.Web/Controllers folder. Code Snippet 2 demonstrates the result of Extract Method.
+P0086 [AEWRAWMainContent]
+
+P0087 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='src/ShopLite.Web/Controllers/OrdersController.cs'
+Code Snippet 2: src/ShopLite.Web/Controllers/OrdersController.cs
+
+--- TABLE 3 ---
+R0:     private static decimal CalculateSubtotal(Order order)    {        decimal subtotal = 0;        foreach (var line in order.Lines)            subtotal += line.UnitPrice * line.Quantity;        return subtotal;    }
+--- END TABLE ---
+
+P0088 [AEWRAWMainContent]
+
+P0089 [AEWRAWMainContent] || fonts=Courier New
+In Code Snippet 2, the method is static because it uses no instance members, and it returns the same value that the inline loop produced.
+P0090 [AEWRAWMainContent]
+
+P0091 [AEWRAWMainContent] || fonts=Courier New
+Add the CalculateDiscount method to the OrdersController class, below CalculateSubtotal. Code Snippet 3 demonstrates the implementation.
+P0092 [AEWRAWMainContent]
+
+P0093 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='src/ShopLite.Web/Controllers/OrdersController.cs'
+Code Snippet 3: src/ShopLite.Web/Controllers/OrdersController.cs
+
+--- TABLE 4 ---
+R0:     private static decimal CalculateDiscount(        decimal subtotal, string code, int lineCount)    {        if (code == "SAVE10" && subtotal > 100)            return subtotal * 0.1m;        if (lineCount > 5)            return 5;        return 0;    }
+--- END TABLE ---
+
+P0094 [AEWRAWMainContent]
+
+P0095 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='0.1m'|'decimal discountAmount = CalculateDiscount(subtotal, code, order.Lines.Count);'
+In Code Snippet 3, CalculateDiscount uses guard clauses: each rule returns as soon as it applies, which gives the same results as the nested if and else if of the starter. The comparison > 100, the rate 0.1m, the line count > 5 and the amount 5 are unchanged. Checkout calls the method with decimal discountAmount = CalculateDiscount(subtotal, code, order.Lines.Count);.
+P0096 [AEWRAWMainContent]
+
+P0097 [AEWRAWMainContent]
+Extract Methods, Rename a Variable and Add Guard Clauses
+P0098 [AEWRAWMainContent]
+Apply the three moves and compare the Copilot draft with the target code by performing following steps:
+P0099 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New ; COURIER_PUNCT='C:\\Labs\\ShopLite\\ShopLite.sln'|'OrdersController.cs'
+In Visual Studio 2026, select File > Open > Project/Solution, open C:\Labs\ShopLite\ShopLite.sln and open OrdersController.cs from Solution Explorer.
+P0100 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New ; COURIER_PUNCT='subtotal += line.UnitPrice * line.Quantity;'
+In Details, select the three lines from decimal subtotal = 0; to subtotal += line.UnitPrice * line.Quantity; and press Ctrl+R, Ctrl+M.
+P0101 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New
+In the Extract Method dialog box, enter CalculateSubtotal in New method name and click OK.
+P0102 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: Details now contains decimal subtotal = CalculateSubtotal(order); and the new method matches Code Snippet 2.
+P0103 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New
+In Checkout, select the same three lines and replace them with decimal subtotal = CalculateSubtotal(order);.
+P0104 [AEWRAWNumberedList | num=11/lvl=0]
+Press Ctrl+Shift+B to build.
+P0105 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='Build: 1 succeeded, 0 failed'
+Expected Result: The Output window ends with Build: 1 succeeded, 0 failed (illustrative).
+P0106 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New
+In Checkout, click the variable discount, press Ctrl+R, Ctrl+R, enter discountAmount and press Enter.
+P0107 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: Both uses of the variable show the new name. The action parameter code is left unchanged, because model binding reads it by name.
+P0108 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New ; COURIER_PUNCT='Refactor the selected discount code into a private static method CalculateDiscount(decimal subtotal, string code, int lineCount) that uses early returns. Keep the behavior identical.'
+Select the if and else if block that sets the discount, select View > GitHub Copilot Chat, set the mode to Ask and enter following prompt: Refactor the selected discount code into a private static method CalculateDiscount(decimal subtotal, string code, int lineCount) that uses early returns. Keep the behavior identical.
+P0109 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: Copilot shows a method with two early returns and one final return 0; (illustrative; wording varies between runs).
+P0110 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New
+Compare the answer with Code Snippet 3 line by line and edit any difference in the comparison, the rate or the amount. Then add the method of Code Snippet 3 below CalculateSubtotal.
+P0111 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New ; COURIER_PUNCT='decimal discountAmount = CalculateDiscount(subtotal, code, order.Lines.Count);'
+In Checkout, replace the lines from decimal discountAmount = 0; to discountAmount = 5; with decimal discountAmount = CalculateDiscount(subtotal, code, order.Lines.Count); and press Ctrl+Shift+B.
+P0112 [AEWRAWMainContent]
+Expected Result: The build succeeds with no errors.
+P0113 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New ; COURIER_PUNCT='curl.exe'
+In PowerShell, start the backend as in 2.1.1 and enter the three curl.exe commands again.
+P0114 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: The commands print 200, 404 and 404, the same codes as the baseline.
+P0115 [AEWRAWNumberedList | num=11/lvl=0] || fonts=Courier New
+Stop the server with Ctrl+C and enter following commands: git add src and git commit -m "S2: extract methods and rename".
+P0116 [AEWRAWMainContent]
+
+P0117 [AEWRAWMainContent]
+Figure 2.4 shows the dialog box that creates the method.
+P0118 [AEWRAWMainContent] || IMG Picture 2003 blips=rId12
+
+P0119 [AEWRAWFigureTableCaption]
+Figure 2.4: Extract Method Dialog Box
+P0120 [AEWRAWMainContent]
+
+P0121 [AEWRAWMainContent]
+In Figure 2.4, the preview shows the signature of Code Snippet 2.
+P0122 [AEWRAWMainContent]
+
+P0123 [AEWRAWMainContent]
+Figure 2.5 shows the Copilot draft.
+P0124 [AEWRAWMainContent] || IMG Picture 2004 blips=rId13
+
+P0125 [AEWRAWFigureTableCaption]
+Figure 2.5: Copilot Chat Draft for the Discount Rules
+P0126 [AEWRAWMainContent]
+
+P0127 [AEWRAWMainContent]
+In Figure 2.5, the proposed code is only a draft, checked against the starter before it is kept.
+P0128 [AEWRAWMainContent]
+
+P0129 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrdersController.cs'|'refactor-prompt.md'
+Check Point: Run git diff s1-inspection --stat in C:\Labs\ShopLite. Only OrdersController.cs and refactor-prompt.md are listed, and the three baseline codes are unchanged.
+P0130 [AEWRAWMainContent]
+
+P0131 [AEWRAWMainHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.2Cleaning ASP.NET Core MVC Application Code
+P0132 [AEWRAWMainContent]
+
+P0133 [AEWRAWMainContent]
+A cleanup of ASP.NET Core MVC code follows one rule: each class has one reason to change. Controllers translate HTTP, services apply business rules and the DbContext reads and writes data, and dependency injection connects these parts without any class creating the others.
+P0134 [AEWRAWMainContent]
+
+P0135 [AEWRAWSubHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.2.1 Fat Controllers, IActionResult, and Service Extraction
+P0136 [AEWRAWMainContent]
+
+P0137 [AEWRAWMainContent] || fonts=Courier New
+A fat controller is a controller whose actions hold business rules, data access and side effects instead of only translating HTTP into method calls. It is a problem because rules inside an action cannot be tested without an HTTP request and are copied when another controller needs them. A service is an ordinary C# class that owns one set of rules, so the controller keeps only HTTP work: binding input, calling the service and choosing the result. The move applies when the debt register lists a long method, magic numbers or feature envy, as items D-01, D-03 and D-05 do for ShopLite. IActionResult is the return type that lets an action choose between results such as View(), NotFound(), BadRequest() and RedirectToAction(). Its results form the HTTP contract of Table 2.1, so the cleaned controller must return the same result for the same input.
+P0138 [AEWRAWMainContent]
+
+P0139 [AEWRAWMainContent]
+Figure 2.6 contrasts the controller before and after the cleanup.
+P0140 [AEWRAWMainContent]
+
+P0141 [AEWRAWMainContent] || IMG Picture 2005 blips=rId14
+
+P0142 [AEWRAWFigureTableCaption]
+Figure 2.6: Fat Controller Before and After Service Extraction
+P0143 [AEWRAWFigureTableCaption]
+
+P0144 [AEWRAWMainContent] || fonts=Courier New
+In Figure 2.6, the left side shows the starter Checkout doing multiple jobs. On the right, OrdersController handles only HTTP, IOrderService runs the checkout workflow and IOrderPricing holds the pricing rules. Details also uses the pricing class, shown by the dashed arrow.
+P0145 [AEWRAWMainContent]
+
+P0146 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='Program.cs'|'OrderPricing.cs'
+Constructor injection means that a class lists the interfaces it needs as constructor parameters and receives them from the framework. The ASP.NET Core container creates each object from the registrations in Program.cs, which is the only place that names concrete classes. This keeps the composition at the edge of the application. A registration has one of three lifetimes: AddTransient creates a new instance every time it is requested, AddScoped creates one instance for each HTTP request and AddSingleton creates one instance for the whole application. ShopLite registers its services with AddScoped. Session 3 handles the Angular client, so its files stay unchanged here. Extract-class is the move that gives a group of related rules its own class. Code Snippet 4 demonstrates the implementation of OrderPricing.cs.
+P0147 [AEWRAWMainContent]
+
+P0148 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='src/ShopLite.Web/Services/OrderPricing.cs'
+Code Snippet 4: src/ShopLite.Web/Services/OrderPricing.cs
+
+--- TABLE 5 ---
+R0: using ShopLite.Web.Data;namespace ShopLite.Web.Services;public interface IOrderPricing{    decimal Subtotal(Order order);    decimal Discount(        decimal subtotal, string code, int lineCount);    decimal TotalWithTax(        decimal subtotal, decimal discount);}public class OrderPricing : IOrderPricing{    private const string DiscountCode = "SAVE10";    private const decimal CodeThreshold = 100m;    private const decimal CodeRate = 0.1m;    private const int BulkLines = 5;    private const decimal BulkDiscount = 5m;    private const decimal TaxMultiplier = 1.08m;    public decimal Subtotal(Order order)    {        decimal subtotal = 0;        foreach (var line in order.Lines)            subtotal += line.UnitPrice * line.Quantity;        return subtotal;    }    public decimal Discount(        decimal subtotal, string code, int lineCount)    {        if (code == DiscountCode && subtotal > CodeThreshold)            return subtotal * CodeRate;        if (lineCount > BulkLines)            return BulkDiscount;        return 0;    }    public decimal TotalWithTax(        decimal subtotal, decimal discount)    {        return (subtotal - discount) * TaxMultiplier;    }}
+--- END TABLE ---
+
+P0149 [AEWRAWMainContent]
+
+P0150 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='1.08m'|'0.08m'|'subtotal + subtotal * 0.08m'
+In Code Snippet 4, every literal of the starter has a name: TaxMultiplier replaces 1.08m and 0.08m, and the discount values become constants, which resolves the magic numbers of D-03. Details calls TotalWithTax with a discount of 0, which gives the same value as subtotal + subtotal * 0.08m in decimal arithmetic. The interface lets the controller depend on a contract instead of the class.
+P0151 [AEWRAWMainContent]
+
+P0152 [AEWRAWMainContent] || BOLD_PUNCT=':'
+Extract the OrderPricing Class:
+P0153 [AEWRAWMainContent]
+Create the class and its interface by performing following steps:
+P0154 [AEWRAWNumberedList | num=12/lvl=0] || fonts=Courier New ; COURIER_PUNCT='ShopLite.Web'
+In Visual Studio 2026, in Solution Explorer, right-click the Services folder of ShopLite.Web and select Add > Class.
+P0155 [AEWRAWNumberedList | num=12/lvl=0] || fonts=Courier New ; COURIER_PUNCT='OrderPricing.cs'
+In the Add New Item dialog box, enter OrderPricing.cs in Name and click Add.
+P0156 [AEWRAWNumberedList | num=12/lvl=0] || fonts=Courier New
+Enter the using line, the namespace line and the OrderPricing class of Code Snippet 4, and leave the IOrderPricing interface out for now.
+P0157 [AEWRAWNumberedList | num=12/lvl=0] || fonts=Courier New
+Click the class name OrderPricing and press Ctrl+R, Ctrl+I.
+P0158 [AEWRAWNumberedList | num=12/lvl=0] || fonts=Courier New
+In the Extract Interface dialog box, enter IOrderPricing in New interface name, select Add to current file, keep all three members selected and click OK.
+P0159 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: The IOrderPricing interface appears in a new file, and the class line ends with : IOrderPricing, matching Code Snippet 4.
+P0160 [AEWRAWNumberedList | num=12/lvl=0]
+Press Ctrl+Shift+B to build.
+P0161 [AEWRAWMainContent]
+Expected Result: The build succeeds. Nothing uses the new class yet.
+P0162 [AEWRAWMainContent]
+
+P0163 [AEWRAWMainContent]
+Constructor injection hands the new class to the controller.
+P0164 [AEWRAWMainContent]
+
+P0165 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='src/ShopLite.Web/Controllers/OrdersController.cs'
+Code Snippet 5: src/ShopLite.Web/Controllers/OrdersController.cs
+
+--- TABLE 6 ---
+R0: using Microsoft.AspNetCore.Mvc;using Microsoft.EntityFrameworkCore;using ShopLite.Web.Data;using ShopLite.Web.Services;namespace ShopLite.Web.Controllers;public class OrdersController : Controller{    private readonly ShopLiteDbContext _db;    private readonly IOrderPricing _pricing;    public OrdersController(        ShopLiteDbContext db, IOrderPricing pricing)    {        _db = db;        _pricing = pricing;    }    public async Task<IActionResult> Details(int id)    {        var order = await _db.Orders            .Include(o => o.Lines)            .FirstOrDefaultAsync(o => o.Id == id);        if (order == null) return NotFound();        decimal subtotal = _pricing.Subtotal(order);        ViewBag.Total = _pricing.TotalWithTax(subtotal, 0);        return Json(new{    order.Id,    order.CustomerName,    order.Status,    Subtotal = subtotal,    Total = ViewBag.Total});    }    [HttpPost]    public async Task<IActionResult> Checkout(        int id, string code)    {        var order = await _db.Orders            .Include(o => o.Lines)            .FirstOrDefaultAsync(o => o.Id == id);        if (order == null) return NotFound();        if (order.Status == 3) return BadRequest("Closed");        decimal subtotal = _pricing.Subtotal(order);        decimal discountAmount = _pricing.Discount(            subtotal, code, order.Lines.Count);        order.Total = _pricing.TotalWithTax(            subtotal, discountAmount);        order.Status = 2;        await _db.SaveChangesAsync();        var mailer = new SmtpMailer("smtp.example.com");        await mailer.SendAsync(order.CustomerEmail,            $"Order {order.Id} total: {order.Total:C}");        return RedirectToAction(nameof(Details), new { id });    }}
+--- END TABLE ---
+
+P0166 [AEWRAWMainContent]
+
+P0167 [AEWRAWMainContent] || fonts=Courier New
+In Code Snippet 5, OrdersController receives IOrderPricing in its constructor and calls it from both actions, so the private helper methods of 2.1.2 are gone. Checkout still creates SmtpMailer itself, which keeps D-04 open until 2.4.
+P0168 [AEWRAWMainContent]
+
+P0169 [AEWRAWMainContent]
+Inject the Pricing Class into the Controller
+P0170 [AEWRAWMainContent]
+Register the class and update the controller by performing following steps:
+P0171 [AEWRAWNumberedList | num=13/lvl=0] || fonts=Courier New ; COURIER_PUNCT='Program.cs'|'ShopLite.Web'
+In Solution Explorer, open Program.cs in the ShopLite.Web project.
+P0172 [AEWRAWNumberedList | num=13/lvl=0] || fonts=Courier New ; COURIER_PUNCT='using ShopLite.Web.Services;'
+Add the line using ShopLite.Web.Services; at the top of the file if it is missing.
+P0173 [AEWRAWNumberedList | num=13/lvl=0] || fonts=Courier New ; COURIER_PUNCT='var app = builder.Build();'|'builder.Services.AddScoped<IOrderPricing, OrderPricing>();'
+Add following line above the line var app = builder.Build();: builder.Services.AddScoped<IOrderPricing, OrderPricing>();.
+P0174 [AEWRAWNumberedList | num=13/lvl=0] || fonts=Courier New ; COURIER_PUNCT='OrdersController.cs'
+Open OrdersController.cs and replace its content with Code Snippet 5.
+P0175 [AEWRAWNumberedList | num=13/lvl=0]
+Press Ctrl+Shift+B to build.
+P0176 [AEWRAWMainContent]
+Expected Result: The build succeeds with no errors.
+P0177 [AEWRAWNumberedList | num=13/lvl=0] || fonts=Courier New
+In PowerShell, enter following commands: git add src and git commit -m "S2: extract OrderPricing and inject it".
+P0178 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrdersController.cs'|'OrderPricing.cs'|'Program.cs'|'refactor-prompt.md'
+Check Point: Run git diff s1-inspection --stat. The list contains OrdersController.cs, OrderPricing.cs, Program.cs and refactor-prompt.md.
+P0179 [AEWRAWMainContent]
+
+P0180 [AEWRAWSubHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.2.2 Duplicate Query and Mapping Logic
+P0181 [AEWRAWMainContent]
+
+P0182 [AEWRAWMainContent] || fonts=Courier New
+Duplicate query logic means that the same DbContext query is written in several actions or controllers. It is a problem because a change to the query, such as an extra Include, must be repeated in every copy, and one forgotten copy returns different data. A shared helper is a single method that holds the query. It is applied when an AI review or a Find in Files search shows the same query text in more than one place, as it does for the order lookup in Details and Checkout. Mapping logic, such as copying Order fields into the JSON shape of /api/orders, follows the same rule: it is written once.
+P0183 [AEWRAWMainContent]
+
+P0184 [AEWRAWMainContent]
+Cursor IDE can apply one instruction to several files. It edits the files as it works and shows each change as a diff that the developer accepts or rejects, which makes a file-by-file review possible. Its diffs are reviewed before anything is kept.
+P0185 [AEWRAWMainContent]
+
+P0186 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrderQueries.cs'|'ShopLite.Web'
+Code Snippet 6 demonstrates the implementation of OrderQueries.cs in the src/ShopLite.Web/Data folder.
+P0187 [AEWRAWMainContent]
+
+P0188 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='src/ShopLite.Web/Data/OrderQueries.cs'
+Code Snippet 6: src/ShopLite.Web/Data/OrderQueries.cs
+
+--- TABLE 7 ---
+R0: using Microsoft.EntityFrameworkCore;namespace ShopLite.Web.Data;public static class OrderQueries{    public static Task<Order?> FindWithLinesAsync(        this ShopLiteDbContext db, int id)    {        return db.Orders            .Include(o => o.Lines)            .FirstOrDefaultAsync(o => o.Id == id);    }}
+--- END TABLE ---
+
+P0189 [AEWRAWMainContent]
+
+P0190 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='_db.FindWithLinesAsync(id)'
+In Code Snippet 6, FindWithLinesAsync is an extension method of ShopLiteDbContext, so a call reads _db.FindWithLinesAsync(id). The query text now exists once, and an added Include changes every caller at the same time.
+P0191 [AEWRAWMainContent]
+
+P0192 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='cursor-dedup-prompt.md'
+Code Snippet 7 demonstrates the implementation of cursor-dedup-prompt.md in the docs/prompts folder.
+P0193 [AEWRAWMainContent]
+
+P0194 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='docs/prompts/cursor-dedup-prompt.md'
+Code Snippet 7: docs/prompts/cursor-dedup-prompt.md
+
+--- TABLE 8 ---
+R0: # Cursor multi-file edit promptFind every place in src/ShopLite.Web/Controllers that loadsone order with its Lines by Id, using Include andFirstOrDefaultAsync. Replace that query with the helperFindWithLinesAsync(id), called on the DbContext field thatthe file already uses. The helper is in OrderQueries.cs.Rules:- Edit only files in src/ShopLite.Web/Controllers.- Add "using ShopLite.Web.Data;" only where it is missing.- Keep every status code, redirect, JSON key and view name.- Change no other lines and rename nothing.- Then list, without editing, any other repeated code that  maps an Order to JSON.- Show the changes file by file for review.
+--- END TABLE ---
+
+P0195 [AEWRAWMainContent]
+
+P0196 [AEWRAWMainContent]
+In Code Snippet 7, the rules limit the edit to the controllers folder and to the query lines, and the last rules ask Cursor to report repeated mapping code without editing it, which leaves that decision to the developer.
+P0197 [AEWRAWMainContent]
+
+P0198 [AEWRAWMainContent]
+Share the Order Query and Review the Cursor Edits
+P0199 [AEWRAWMainContent]
+Create the helper, let Cursor apply it and review every diff by performing following steps:
+P0200 [AEWRAWNumberedList | num=14/lvl=0] || fonts=Courier New ; COURIER_PUNCT='ShopLite.Web'|'OrderQueries.cs'
+In Visual Studio 2026, right-click the Data folder of ShopLite.Web, select Add > Class, enter OrderQueries.cs in Name, click Add and replace the content with Code Snippet 6.
+P0201 [AEWRAWNumberedList | num=14/lvl=0]
+Press Ctrl+Shift+B to build.
+P0202 [AEWRAWMainContent] || BOLD_PUNCT=ENDCOL:'Expected result:'
+Expected result: The build succeeds with no errors.
+P0203 [AEWRAWNumberedList | num=14/lvl=0] || fonts=Courier New
+In PowerShell, enter following commands: git add src and git commit -m "S2: add OrderQueries helper". The commit keeps the Cursor changes apart in the next diff.
+P0204 [AEWRAWNumberedList | num=14/lvl=0] || fonts=Courier New ; COURIER_PUNCT='docs/prompts/cursor-dedup-prompt.md'
+In Cursor IDE, select File > Open Folder, open C:\Labs\ShopLite, then create docs/prompts/cursor-dedup-prompt.md with the content of Code Snippet 7.
+P0205 [AEWRAWNumberedList | num=14/lvl=0] || fonts=Courier New ; COURIER_PUNCT='@cursor-dedup-prompt.md'|'Follow this prompt exactly.'
+Type @cursor-dedup-prompt.md, select the file in the list, type Follow this prompt exactly. and press Enter.
+P0206 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrdersController.cs'
+Expected Result: Cursor edits OrdersController.cs so that Details and Checkout each call FindWithLinesAsync(id), may edit other controllers that repeat the query, and lists repeated mapping code in its reply (illustrative; wording varies).
+P0207 [AEWRAWNumberedList | num=14/lvl=0]
+Open each changed file from the list in the chat pane and read its diff.
+P0208 [AEWRAWNumberedList | num=14/lvl=0]
+In Visual Studio 2026, press Ctrl+Shift+B to build.
+P0209 [AEWRAWMainContent]
+Expected Result: The build succeeds with no errors.
+P0210 [AEWRAWNumberedList | num=14/lvl=0] || fonts=Courier New
+In PowerShell, enter following command: git diff --stat.
+P0211 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='src/ShopLite.Web/Controllers'|'OrdersController.cs'
+Expected Result: Git lists only files in src/ShopLite.Web/Controllers, and OrdersController.cs shows a few changed lines (illustrative).
+P0212 [AEWRAWNumberedList | num=14/lvl=0] || fonts=Courier New ; COURIER_PUNCT='curl.exe'
+Start the backend as in 2.1.1 and enter the three curl.exe commands again.
+P0213 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: The commands print 200, 404 and 404, the same codes as the baseline.
+P0214 [AEWRAWNumberedList | num=14/lvl=0] || fonts=Courier New
+Stop the server with Ctrl+C and enter following commands: git add src docs and git commit -m "S2: use shared order query".
+P0215 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrdersController.cs'
+Figure 2.7 shows the diff of OrdersController.cs in Cursor IDE.
+P0216 [AEWRAWMainContent] || IMG Picture 2006 blips=rId15
+
+P0217 [AEWRAWFigureTableCaption]
+Figure 2.7: Cursor Agent Diff Review
+P0218 [AEWRAWMainContent]
+
+P0219 [AEWRAWMainContent]
+In Figure 2.7, only the query lines changed, so the edit is accepted; any extra change would be rejected.
+P0220 [AEWRAWMainContent]
+
+P0221 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='Include(o => o.Lines)'|'OrdersController.cs'
+Check Point: In Visual Studio Code, select Edit > Find in Files and search for Include(o => o.Lines). The two order lookups of OrdersController.cs no longer appear in the results.
+P0222 [AEWRAWMainContent]
+
+P0223 [AEWRAWMainHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.3Verifying Refactors Without a Full Debug Deep-dive
+P0224 [AEWRAWMainContent]
+
+P0225 [AEWRAWMainContent]
+A refactor is safe only when something other than hope proves that behavior stayed the same. Automated tests give that proof in seconds, and an AI review of the diff adds a second reader for anything the tests miss. Debugging failing code is the topic of Session 4, so the checks here stay light.
+P0226 [AEWRAWMainContent]
+
+P0227 [AEWRAWSubHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.3.1 Characterization Tests around MVC Actions
+P0228 [AEWRAWMainContent]
+
+P0229 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='Microsoft.AspNetCore.Mvc.Testing'
+A characterization test records what the code does today, whether or not that behavior is ideal, so that a later change which alters it fails at once. It is used before and during a refactor to protect the contract of Table 2.1, and it is deliberately thin: one request and one or two assertions. The tests use three new tools. xUnit is a test framework for .NET: a method marked with [Fact] is a test, and dotnet test builds the project, runs every test and prints a summary. WebApplicationFactory<Program>, from the Microsoft.AspNetCore.Mvc.Testing package, starts the whole ShopLite application inside the test process, so an HttpClient can call real controllers without a browser. The EF Core in-memory provider keeps data in memory instead of SQL Server. Microsoft advises against using it to test database behavior, so these tests assert on HTTP results only.
+P0230 [AEWRAWMainContent]
+
+P0231 [AEWRAWMainContent]
+Figure 2.8 shows how the parts connect.
+P0232 [AEWRAWMainContent] || IMG Picture 2007 blips=rId16
+
+P0233 [AEWRAWFigureTableCaption]
+Figure 2.8: Test Host for the Characterization Tests
+P0234 [AEWRAWMainContent]
+
+P0235 [AEWRAWMainContent] || fonts=Courier New
+In Figure 2.8, ShopLiteFactory starts the application in a test server and swaps the SQL Server context for an in-memory one that holds three orders. The test class sends requests through an HttpClient, and the real ShopLiteDb database is never used.
+P0236 [AEWRAWMainContent]
+
+P0237 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='ShopLiteFactory.cs'|'ShopLite.Tests'
+Code Snippet 8 demonstrates the implementation of ShopLiteFactory.cs in the tests/ShopLite.Tests folder.
+P0238 [AEWRAWMainContent]
+
+P0239 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='tests/ShopLite.Tests/ShopLiteFactory.cs'
+Code Snippet 8: tests/ShopLite.Tests/ShopLiteFactory.cs
+
+--- TABLE 9 ---
+R0: using Microsoft.AspNetCore.Hosting;using Microsoft.AspNetCore.Mvc.Testing;using Microsoft.EntityFrameworkCore;using Microsoft.Extensions.DependencyInjection;using Microsoft.Extensions.DependencyInjection.Extensions;using Microsoft.Extensions.Hosting;using ShopLite.Web.Data;namespace ShopLite.Tests;public class ShopLiteFactory : WebApplicationFactory<Program>{    private readonly string _name = Guid.NewGuid().ToString();    protected override void ConfigureWebHost(        IWebHostBuilder b)    {        b.ConfigureServices(s =>        {            s.RemoveAll<DbContextOptions<ShopLiteDbContext>>();            s.RemoveAll<DbContextOptions>();            s.RemoveAll<                IDbContextOptionsConfiguration<ShopLiteDbContext>>();            s.AddDbContext<ShopLiteDbContext>(                o => o.UseInMemoryDatabase(_name));        });    }    protected override IHost CreateHost(IHostBuilder builder)    {        var host = base.CreateHost(builder);        using var scope = host.Services.CreateScope();        var db = scope.ServiceProvider            .GetRequiredService<ShopLiteDbContext>();        db.Orders.AddRange(            NewOrder(1, "ava@example.com", 1, 60m, 50m),            NewOrder(2, "ben@example.com", 3, 20m),            NewOrder(3, "cara@example.com", 1,                10m, 10m, 10m, 10m, 10m, 10m));        db.SaveChanges();        return host;    }    public HttpClient NewClient()    {        var o = new WebApplicationFactoryClientOptions        {            AllowAutoRedirect = false,            BaseAddress = new Uri("https://localhost")        };        return CreateClient(o);    }    public static Task<HttpResponseMessage> PostCheckout(        HttpClient client, int id, string code)    {        var form = new Dictionary<string, string>        {            ["id"] = id.ToString(),            ["code"] = code        };        return client.PostAsync("/Orders/Checkout",            new FormUrlEncodedContent(form));    }    private static Order NewOrder(        int id, string email, int status,        params decimal[] prices)    {        return new Order        {            Id = id,            CustomerName = "Customer " + id,            CustomerEmail = email,            Status = status,            Lines = prices.Select(p => new OrderLine                { UnitPrice = p, Quantity = 1 }).ToList()        };    }}
+--- END TABLE ---
+
+P0240 [AEWRAWMainContent]
+
+P0241 [AEWRAWMainContent] || fonts=Courier New
+In Code Snippet 8, ConfigureWebHost removes the SQL Server options and registers the in-memory database, and CreateHost adds three orders after the host is built: order 1 is open with lines of 60 and 50, order 2 is closed (Status 3) and order 3 is open with six lines of 10. Each factory gets its own database name, so test classes do not share data. NewClient and PostCheckout give every test class the same client settings and form post. If the compiler reports another required property of Order or OrderLine, set it in NewOrder.
+P0242 [AEWRAWMainContent]
+
+P0243 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrdersCharacterizationTests.cs'|'ShopLite.Tests'
+Code Snippet 9 demonstrates the implementation of OrdersCharacterizationTests.cs in the tests/ShopLite.Tests folder.
+P0244 [AEWRAWMainContent]
+
+P0245 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='tests/ShopLite.Tests/OrdersCharacterizationTests.cs'
+Code Snippet 9: tests/ShopLite.Tests/OrdersCharacterizationTests.cs
+
+--- TABLE 10 ---
+R0: using System.Net;using System.Text.Json;namespace ShopLite.Tests;public class OrdersCharacterizationTests    : IClassFixture<ShopLiteFactory>{    private readonly HttpClient _client;    public OrdersCharacterizationTests(ShopLiteFactory f)    {        _client = f.NewClient();    }    [Fact]    public async Task Details_ExistingOrder_Returns200()    {        var r = await _client.GetAsync("/Orders/Details/1");        Assert.Equal(HttpStatusCode.OK, r.StatusCode);    }    [Fact]    public async Task Details_MissingOrder_Returns404()    {        var r = await _client.GetAsync("/Orders/Details/99");        Assert.Equal(HttpStatusCode.NotFound, r.StatusCode);    }    [Fact]    public async Task Checkout_Closed_Returns400()    {        var r = await ShopLiteFactory.PostCheckout(            _client, 2, "");        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);        Assert.Equal("Closed",            await r.Content.ReadAsStringAsync());    }    [Fact]    public async Task OrdersApi_ReturnsFourJsonKeys()    {        var r = await _client.GetAsync("/api/orders");        Assert.Equal(HttpStatusCode.OK, r.StatusCode);        var json = await r.Content.ReadAsStringAsync();        using var doc = JsonDocument.Parse(json);        var first = doc.RootElement[0];        foreach (var key in new[]            { "id", "customerName", "status", "total" })            Assert.True(first.TryGetProperty(key, out _));    }}
+--- END TABLE ---
+
+P0246 [AEWRAWMainContent]
+
+P0247 [AEWRAWMainContent] || fonts=Courier New
+In Code Snippet 9, the client from NewClient does not follow redirects, so a test can see a 302, and its https://localhost base address avoids the redirect that HTTPS redirection would otherwise add. The four tests lock the contract rows for an existing and a missing order, a closed order and the JSON keys. The successful checkout waits for 2.4, because Checkout still creates SmtpMailer itself.
+P0248 [AEWRAWMainContent]
+
+P0249 [AEWRAWMainContent]
+Create the Test Project and Run the Tests
+P0250 [AEWRAWMainContent]
+Create the project, add the packages and run the tests by performing following steps:
+P0251 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New ; COURIER_PUNCT='dotnet new xunit -n ShopLite.Tests -o tests\\ShopLite.Tests -f net'|'.0'
+In PowerShell, in the C:\Labs\ShopLite folder, enter following command: dotnet new xunit -n ShopLite.Tests -o tests\ShopLite.Tests -f net11.0.
+P0252 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='The template "xUnit Test Project" was created successfully.'
+Expected Result: The console prints The template "xUnit Test Project" was created successfully. (illustrative).
+P0253 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New ; COURIER_PUNCT='dotnet sln ShopLite.sln add tests\\ShopLite.Tests\\ShopLite.Tests.csproj'
+Enter following command: dotnet sln ShopLite.sln add tests\ShopLite.Tests\ShopLite.Tests.csproj.
+P0254 [AEWRAWMainContent]
+Expected Result: The console reports that the project was added to the solution.
+P0255 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New ; COURIER_PUNCT='dotnet add tests\\ShopLite.Tests reference src\\ShopLite.Web\\ShopLite.Web.csproj'
+Enter following command: dotnet add tests\ShopLite.Tests reference src\ShopLite.Web\ShopLite.Web.csproj.
+P0256 [AEWRAWMainContent]
+Expected Result: The console reports that the reference was added to the project.
+P0257 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New ; COURIER_PUNCT='dotnet add tests\\ShopLite.Tests package '|'Microsoft.AspNetCore.Mvc.Testing'|'.'|'0.*'|'dotnet add tests\\ShopLite.Tests package '|'Microsoft.EntityFrameworkCore.InMemory'|'.'|'0.*'
+Enter following commands: dotnet add tests\ShopLite.Tests package Microsoft.AspNetCore.Mvc.Testing --version "11.0.*" and dotnet add tests\ShopLite.Tests package Microsoft.EntityFrameworkCore.InMemory --version "11.0.*".
+P0258 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='.0.*'
+Expected Result: Each command reports that a PackageReference was added (illustrative). The version 11.0.* keeps both packages on the .NET 11 line.
+P0259 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New ; COURIER_PUNCT='Remove-Item tests\\ShopLite.Tests\\UnitTest1.cs'
+Enter following command: Remove-Item tests\ShopLite.Tests\UnitTest1.cs.
+P0260 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New ; COURIER_PUNCT='Program.cs'
+In Visual Studio 2026, click Reload if a dialog box reports that the solution file changed. Then open Program.cs and add following line at the end of the file: public partial class Program { }.
+P0261 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New ; COURIER_PUNCT='ShopLite.Tests'|'ShopLiteFactory.cs'
+In Solution Explorer, right-click the ShopLite.Tests project, select Add > Class, enter ShopLiteFactory.cs in Name, click Add and replace the content with Code Snippet 8.
+P0262 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New ; COURIER_PUNCT='OrdersCharacterizationTests.cs'
+Add the class OrdersCharacterizationTests.cs the same way and replace its content with Code Snippet 9.
+P0263 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New
+In PowerShell, enter following command: dotnet test.
+P0264 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='Passed!  - Failed: 0, Passed: 4, Skipped: 0, Total: 4'
+Expected Result: The console ends with Passed!  - Failed: 0, Passed: 4, Skipped: 0, Total: 4 (illustrative).
+P0265 [AEWRAWNumberedList | num=15/lvl=0]
+In Visual Studio 2026, select Test > Test Explorer and click Run All Tests in View.
+P0266 [AEWRAWMainContent]
+Expected Result: All four tests show a green check mark.
+P0267 [AEWRAWNumberedList | num=15/lvl=0] || fonts=Courier New
+In PowerShell, enter following commands: git add src tests and git commit -m "S2: add characterization tests".
+P0268 [AEWRAWMainContent]
+Figure 2.9 shows the result of the first test run.
+P0269 [AEWRAWMainContent] || IMG Picture 2008 blips=rId17
+
+P0270 [AEWRAWFigureTableCaption]
+Figure 2.9: Test Explorer with Four Passing Tests
+P0271 [AEWRAWMainContent]
+
+P0272 [AEWRAWMainContent]
+In Figure 2.9, the contract rows of Table 2.1 that exist today are covered by passing tests.
+P0273 [AEWRAWMainContent]
+
+P0274 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='order.Status == 3'|'order.Status == 4'|'git restore src/ShopLite.Web/Controllers/OrdersController.cs'
+Check Point: Prove that the tests guard the contract. In Checkout, change order.Status == 3 to order.Status == 4, enter dotnet test and confirm that Failed: 1 names Checkout_Closed_Returns400. Then enter git restore src/ShopLite.Web/Controllers/OrdersController.cs and run dotnet test again to see Failed: 0.
+P0275 [AEWRAWMainContent]
+
+P0276 [AEWRAWSubHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.3.2 AI Review of the Diff
+P0277 [AEWRAWMainContent]
+
+P0278 [AEWRAWMainContent]
+A diff review gives an AI assistant only the lines that changed and asks it to report problems. It is used after a refactor because copies of the same logic often sit next to the changed lines, and a second reader notices them. It fits at the end of each refactor, before the final commit.
+P0279 [AEWRAWMainContent]
+
+P0280 [AEWRAWMainContent]
+A language model can invent findings, so each one is checked as Figure 2.10 shows.
+P0281 [AEWRAWMainContent]
+
+P0282 [AEWRAWMainContent] || IMG Picture 2009 blips=rId18
+
+P0283 [AEWRAWFigureTableCaption]
+Figure 2.10: AI Review of the Diff with Human Verification
+P0284 [AEWRAWMainContent]
+
+P0285 [AEWRAWMainContent]
+In Figure 2.10, the assistant turns the diff into a table of candidate duplicates, and each row gets a verdict. A row is accepted only when the quoted code exists, the solution builds and the tests pass; otherwise it is rejected.
+P0286 [AEWRAWMainContent]
+
+P0287 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='diff-review-prompt.md'
+Code Snippet 10 demonstrates the implementation of diff-review-prompt.md in the docs/prompts folder.
+P0288 [AEWRAWMainContent]
+
+P0289 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='docs/prompts/diff-review-prompt.md'
+Code Snippet 10: docs/prompts/diff-review-prompt.md
+
+--- TABLE 11 ---
+R0: # Diff review promptReview this Git diff of the ShopLite lab application (.NET 11).Task: Identify duplicated business logic that the refactoring missed, both in the changed files and in the existing methods or services they call.Return one Markdown table with these columns:IDFileLine(s)Quoted codeWhy it duplicatesRules:Review the changed code and its relevant context.Trace method calls from the changed code into the existing application code, including shared services, repositories and other controllers where relevant.Compare implementations to identify business logic that is still duplicated across files or methods.Do not assume that unchanged code is free of duplication simply because it does not appear in the diff.If the diff does not contain enough information to verify a potential duplication, identify the exact file and method that require inspection. Mark the finding as Unverified and explain what must be compared.Do not classify a finding as Rejected solely because the relevant implementation is outside the supplied diff.Quote exact code from the diff or supplied context. Do not invent code, line numbers or file paths.Report duplication only, not style, naming or unrelated code smells.Do not report repeated code that is simply a legitimate call to an existing shared method.Avoid reporting the same duplication more than once.Do not suggest fixes, refactoring steps or new code.If no duplication is identified, state: "No duplicated business logic was identified in the supplied evidence."Important: Distinguish between confirmed duplication and potential duplication requiring further source-code inspection. Do not present an unverified finding as a confirmed defect.Diff:<paste the diff here>
+--- END TABLE ---
+
+P0290 [AEWRAWMainContent]
+
+P0291 [AEWRAWMainContent] || fonts=Courier New
+In Code Snippet 10, the rules ask for quoted code so that every row can be found with a search, restrict the answer to duplication and forbid new code. The last line is replaced by the output of git diff.
+P0292 [AEWRAWMainContent]
+
+P0293 [AEWRAWMainContent]
+Review the Refactor Diff with ChatGPT or Claude
+P0294 [AEWRAWMainContent]
+Produce the review table and verify it by performing following steps:
+P0295 [AEWRAWNumberedList | num=16/lvl=0] || fonts=Courier New
+In PowerShell, in the C:\Labs\ShopLite folder, enter following command: git diff s1-inspection --stat.
+P0296 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrdersController.cs'|'OrderPricing.cs'|'OrderQueries.cs'
+Expected Result: Git lists the changed files of the branch, such as OrdersController.cs, OrderPricing.cs and OrderQueries.cs (illustrative).
+P0297 [AEWRAWNumberedList | num=16/lvl=0] || fonts=Courier New
+Enter following command to copy the source diff to the clipboard: git diff s1-inspection -- src | Set-Clipboard.
+P0298 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: The command returns without output, and pasting into Notepad shows lines that start with diff --git.
+P0299 [AEWRAWNumberedList | num=16/lvl=0] || fonts=Courier New ; COURIER_PUNCT='docs/prompts/diff-review-prompt.md'
+In Visual Studio Code, create docs/prompts/diff-review-prompt.md with the content of Code Snippet 10.
+P0300 [AEWRAWNumberedList | num=16/lvl=0] || fonts=Courier New ; COURIER_PUNCT='https://chatgpt.com'|'https://claude.ai'
+Open https://chatgpt.com or https://claude.ai, start a new chat, paste the content of Code Snippet 10, replace the last line with the clipboard content and send the message.
+P0301 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrdersApiController.cs'
+Expected Result: The assistant returns a table with zero to five rows (illustrative). A typical row names an order lookup or total calculation that OrdersApiController.cs still repeats.
+P0302 [AEWRAWNumberedList | num=16/lvl=0] || fonts=Courier New ; COURIER_PUNCT='docs/ai-diff-review.md'
+Create docs/ai-diff-review.md in Visual Studio Code, paste the table and add a Verdict column at the right.
+P0303 [AEWRAWNumberedList | num=16/lvl=0] || fonts=Courier New
+Select Edit > Find in Files, search for the quoted code of each row and enter Accepted or Rejected with a short reason in the Verdict column.
+P0304 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: A row whose quoted code is not found in the files is marked Rejected.
+P0305 [AEWRAWNumberedList | num=16/lvl=0] || fonts=Courier New ; COURIER_PUNCT='docs/debt-register.md'
+In docs/debt-register.md, add each accepted row as D-09 onward with Tag S2 and Status Open.
+P0306 [AEWRAWNumberedList | num=16/lvl=0] || fonts=Courier New
+Enter following commands: git add docs src and git commit -m "S2: AI diff review with verdicts".
+P0307 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='docs/debt-register.md'
+Check Point: Run git status. The working tree is clean, and docs/debt-register.md lists new D-09 rows only for verified findings.
+P0308 [AEWRAWMainContent]
+
+P0309 [AEWRAWMainHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.4Practical Implementation: Backend Refactor Slice
+P0310 [AEWRAWMainContent]
+
+P0311 [AEWRAWMainContent]
+The practical finishes the refactor of two areas of the ShopLite backend: the pricing rules and the checkout workflow. It takes the Session 1 debt items D-01 to D-05 and applies the moves of this guide in a fixed order, keeping the HTTP contract stable at every step. The tests stay green while the checkout workflow moves into a service, new tests are added only after the mailer seam exists, and metrics and Git history close the work.
+P0312 [AEWRAWMainContent]
+
+P0313 [AEWRAWMainContent]
+Task 1: Extract the Checkout Workflow into OrderService
+P0314 [AEWRAWMainContent] || fonts=Courier New
+Checkout still creates SmtpMailer itself and mixes data access, rules and email. Moving the workflow into a service behind IMailer resolves D-04 and shortens the action. Figure 2.11 shows the request path after the change.
+P0315 [AEWRAWMainContent]
+
+P0316 [AEWRAWMainContent] || IMG Picture 2010 blips=rId19
+
+P0317 [AEWRAWFigureTableCaption]
+Figure 2.11: Checkout Request Path After the Refactor
+P0318 [AEWRAWMainContent]
+
+P0319 [AEWRAWMainContent] || fonts=Courier New
+In Figure 2.11, OrdersController passes the request to OrderService, which loads the order, computes the totals, saves it and sends the email through IMailer. The controller turns the returned outcome into 404, 400 or 302, so the contract of Table 2.1 is unchanged.
+P0320 [AEWRAWMainContent]
+
+P0321 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrderService.cs'|'ShopLite.Web'
+Code Snippet 11 demonstrates the implementation of OrderService.cs in the src/ShopLite.Web/Services folder.
+P0322 [AEWRAWMainContent]
+
+P0323 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='src/ShopLite.Web/Services/OrderService.cs'
+Code Snippet 11: src/ShopLite.Web/Services/OrderService.cs
+
+--- TABLE 12 ---
+R0: using ShopLite.Web.Data;namespace ShopLite.Web.Services;public enum CheckoutOutcome{    Completed,    NotFound,    Closed}public interface IOrderService{    Task<CheckoutOutcome> CheckoutAsync(int id, string code);}public class OrderService : IOrderService{    private const int PaidStatus = 2;    private const int ClosedStatus = 3;    private readonly ShopLiteDbContext _db;    private readonly IOrderPricing _pricing;    private readonly IMailer _mailer;    public OrderService(        ShopLiteDbContext db,        IOrderPricing pricing,        IMailer mailer)    {        _db = db;        _pricing = pricing;        _mailer = mailer;    }    public async Task<CheckoutOutcome> CheckoutAsync(        int id, string code)    {        var order = await _db.FindWithLinesAsync(id);        if (order == null) return CheckoutOutcome.NotFound;        if (order.Status == ClosedStatus)            return CheckoutOutcome.Closed;        decimal subtotal = _pricing.Subtotal(order);        decimal discount = _pricing.Discount(            subtotal, code, order.Lines.Count);        order.Total = _pricing.TotalWithTax(            subtotal, discount);        order.Status = PaidStatus;        await _db.SaveChangesAsync();        await _mailer.SendAsync(order.CustomerEmail,            $"Order {order.Id} total: {order.Total:C}");        return CheckoutOutcome.Completed;    }}
+--- END TABLE ---
+
+P0324 [AEWRAWMainContent]
+
+P0325 [AEWRAWMainContent] || fonts=Courier New
+In Code Snippet 11, CheckoutAsync returns a CheckoutOutcome instead of an IActionResult, so the service has no HTTP types. The constants PaidStatus and ClosedStatus replace the literals 2 and 3, the discount and tax come from IOrderPricing and the email goes through IMailer.
+P0326 [AEWRAWMainContent]
+
+P0327 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrdersController.cs'|'ShopLite.Web'
+Code Snippet 12 demonstrates the changes that needs to be done to the OrdersController.cs in the src/ShopLite.Web/Controllers folder.
+P0328 [AEWRAWMainContent]
+
+P0329 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='src/ShopLite.Web/Controllers/OrdersController.cs'
+Code Snippet 12: src/ShopLite.Web/Controllers/OrdersController.cs
+
+--- TABLE 13 ---
+R0:     private readonly ShopLiteDbContext _db;    private readonly IOrderPricing _pricing;    private readonly IOrderService _orders;    public OrdersController(        ShopLiteDbContext db,        IOrderPricing pricing,        IOrderService orders)    {        _db = db;        _pricing = pricing;        _orders = orders;    }    [HttpPost]    public async Task<IActionResult> Checkout(        int id, string code)    {        var result = await _orders.CheckoutAsync(id, code);        if (result == CheckoutOutcome.NotFound)            return NotFound();        if (result == CheckoutOutcome.Closed)            return BadRequest("Closed");        return RedirectToAction(nameof(Details), new { id });    }
+--- END TABLE ---
+
+P0330 [AEWRAWMainContent]
+
+P0331 [AEWRAWMainContent] || fonts=Courier New
+In Code Snippet 12, Checkout has three decisions: it maps NotFound to 404, Closed to 400 with the body Closed and everything else to the redirect. Details is unchanged, because it already uses the pricing class and the shared query.
+P0332 [AEWRAWMainContent]
+
+P0333 [AEWRAWMainContent]
+Extract the interface, register the services and switch the controller by performing following steps:
+P0334 [AEWRAWNumberedList | num=17/lvl=0] || fonts=Courier New
+In PowerShell, in the C:\Labs\ShopLite folder, enter following command: dotnet test.
+P0335 [AEWRAWMainContent]
+Expected Result: Four tests pass, which is the green baseline for this task.
+P0336 [AEWRAWNumberedList | num=17/lvl=0] || fonts=Courier New ; COURIER_PUNCT='SmtpMailer.cs'
+In Visual Studio 2026, open SmtpMailer.cs in the Services folder, click the class name SmtpMailer and press Ctrl+R, Ctrl+I.
+P0337 [AEWRAWNumberedList | num=17/lvl=0] || fonts=Courier New
+In the Extract Interface dialog box, enter IMailer in New interface name, select Add to new file, select only the SendAsync member and click OK.
+P0338 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='IMailer.cs'
+Expected Result: IMailer.cs appears in the Services folder and the class line reads SmtpMailer : IMailer.
+P0339 [AEWRAWNumberedList | num=17/lvl=0] || fonts=Courier New ; COURIER_PUNCT='OrderService.cs'
+Add OrderService.cs to the Services folder the same way as in 2.2.1 and replace its content with Code Snippet 11.
+P0340 [AEWRAWNumberedList | num=17/lvl=0] || fonts=Courier New ; COURIER_PUNCT='Program.cs'|'var app = builder.Build();'|'builder.Services.AddScoped<IMailer>(sp => new SmtpMailer(builder.Configuration["Mail:Host"] ?? "smtp.example.com"));'|'builder.Services.AddScoped<IOrderService, OrderService>();'
+Open Program.cs and add following two lines above var app = builder.Build();: builder.Services.AddScoped<IMailer>(sp => new SmtpMailer(builder.Configuration["Mail:Host"] ?? "smtp.example.com")); and builder.Services.AddScoped<IOrderService, OrderService>();.
+P0341 [AEWRAWNumberedList | num=17/lvl=0] || fonts=Courier New ; COURIER_PUNCT='OrdersController.cs'
+Update OrdersController.cs as described for Code Snippet 12 and press Ctrl+Shift+B.
+P0342 [AEWRAWMainContent]
+Expected Result: The build succeeds with no errors.
+P0343 [AEWRAWNumberedList | num=17/lvl=0] || fonts=Courier New
+In PowerShell, enter following command: dotnet test.
+P0344 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='Passed!  - Failed: 0, Passed: 4, Skipped: 0, Total: 4'
+Expected Result: The console ends with Passed!  - Failed: 0, Passed: 4, Skipped: 0, Total: 4 (illustrative), so the HTTP contract is intact.
+P0345 [AEWRAWMainContent]
+
+P0346 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='OrdersController.cs'
+Check Point: Open OrdersController.cs. Neither new SmtpMailer nor SaveChangesAsync remains in the file, and Checkout has three decisions.
+P0347 [AEWRAWMainContent]
+
+P0348 [AEWRAWMainContent]
+Task 2: Lock the Checkout Behavior with a Fake Mailer
+P0349 [AEWRAWMainContent] || fonts=Courier New
+A fake is a test class that stands in for a real dependency and records what it receives. Because OrderService now asks for IMailer, a test can supply a fake that stores each recipient instead of contacting a mail server.
+P0350 [AEWRAWMainContent]
+
+P0351 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='CheckoutTests.cs'|'ShopLite.Tests'
+Code Snippet 13 demonstrates the implementation of CheckoutTests.cs in the tests/ShopLite.Tests folder.
+P0352 [AEWRAWMainContent]
+
+P0353 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='tests/ShopLite.Tests/CheckoutTests.cs'
+Code Snippet 13: tests/ShopLite.Tests/CheckoutTests.cs
+
+--- TABLE 14 ---
+R0: using System.Net;using Microsoft.AspNetCore.Hosting;using Microsoft.Extensions.DependencyInjection;using ShopLite.Web.Data;using ShopLite.Web.Services;namespace ShopLite.Tests;public class FakeMailer : IMailer{    public List<string> Recipients { get; } = new();    public Task SendAsync(string to, string body)    {        Recipients.Add(to);        return Task.CompletedTask;    }}public class MailerFactory : ShopLiteFactory{    public FakeMailer Mailer { get; } = new();    protected override void ConfigureWebHost(        IWebHostBuilder b)    {        base.ConfigureWebHost(b);        b.ConfigureServices(            s => s.AddSingleton<IMailer>(Mailer));    }}public class CheckoutTests : IClassFixture<MailerFactory>{    private readonly MailerFactory _factory;    private readonly HttpClient _client;    public CheckoutTests(MailerFactory factory)    {        _factory = factory;        _client = factory.NewClient();    }    [Fact]    public async Task Save10_RedirectsSavesTotalAndSendsMail()    {        var r = await ShopLiteFactory.PostCheckout(            _client, 1, "SAVE10");        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);        Assert.Equal("/Orders/Details/1",            r.Headers.Location?.ToString());        Assert.Contains("ava@example.com",            _factory.Mailer.Recipients);        using var scope = _factory.Services.CreateScope();        var db = scope.ServiceProvider            .GetRequiredService<ShopLiteDbContext>();        Assert.Equal(106.92m,            db.Orders.Single(o => o.Id == 1).Total);    }    [Fact]    public async Task ClosedOrder_SendsNoMail()    {        var r = await ShopLiteFactory.PostCheckout(            _client, 2, "SAVE10");        Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);        Assert.DoesNotContain("ben@example.com",            _factory.Mailer.Recipients);    }}
+--- END TABLE ---
+
+P0354 [AEWRAWMainContent]
+
+P0355 [AEWRAWMainContent] || fonts=Courier New
+In Code Snippet 13, FakeMailer implements IMailer and stores each recipient, and MailerFactory extends the factory of Code Snippet 8 and registers the fake after the application's own registration, so the fake wins. The first test checks the redirect, the saved total of 106.92 (110.00 minus the code discount of 11.00, times 1.08) and the email. The second checks that a closed order sends no email.
+P0356 [AEWRAWMainContent]
+
+P0357 [AEWRAWMainContent]
+Add the tests and run them by performing following steps:
+P0358 [AEWRAWNumberedList | num=18/lvl=0] || fonts=Courier New ; COURIER_PUNCT='ShopLite.Tests'|'CheckoutTests.cs'
+In Solution Explorer, right-click the ShopLite.Tests project, select Add > Class, enter CheckoutTests.cs in Name, click Add and replace the content with Code Snippet 13.
+P0359 [AEWRAWNumberedList | num=18/lvl=0] || fonts=Courier New
+In PowerShell, enter following command: dotnet test.
+P0360 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='Passed!  - Failed: 0, Passed: 6, Skipped: 0, Total: 6'
+Expected Result: The console ends with Passed!  - Failed: 0, Passed: 6, Skipped: 0, Total: 6 (illustrative).
+P0361 [AEWRAWNumberedList | num=18/lvl=0]
+In Visual Studio 2026, select Test > Test Explorer and click Run All Tests in View.
+P0362 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: Six tests show a green check mark, and two of them belong to CheckoutTests.
+P0363 [AEWRAWMainContent]
+
+P0364 [AEWRAWMainContent]
+Task 3: Measure, Record and Push the Refactor
+P0365 [AEWRAWMainContent]
+Metrics and Git history turn the refactor into evidence. Code Metrics shows the complexity before and after, and the pushed branch shows every step. Record and publish the work by performing following steps:
+P0366 [AEWRAWNumberedList | num=19/lvl=0]
+In Visual Studio 2026, select View > Other Windows > Code Metrics.
+P0367 [AEWRAWMainContent]
+Expected Result: The Code Metrics window opens after the build completes.
+P0368 [AEWRAWNumberedList | num=19/lvl=0] || fonts=Courier New ; COURIER_PUNCT='ShopLite.Web.Services'|'OrderService.CheckoutAsync'|'OrderPricing.Discount'|'OrderPricing.Subtotal'
+Expand ShopLite.Web > ShopLite.Web.Controllers > OrdersController and read Cyclomatic Complexity for Details and Checkout. Then expand ShopLite.Web.Services and read the values of OrderService.CheckoutAsync, OrderPricing.Discount and OrderPricing.Subtotal.
+P0369 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: Checkout is far below the value of 7 recorded in Session 1, and no member exceeds 10 (illustrative).
+P0370 [AEWRAWNumberedList | num=19/lvl=0] || fonts=Courier New ; COURIER_PUNCT='docs/debt-register.md'
+In Visual Studio Code, open docs/debt-register.md and change Status from Open to Done for D-01 to D-05.
+P0371 [AEWRAWNumberedList | num=19/lvl=0] || fonts=Courier New
+In PowerShell, enter following command: dotnet test.
+P0372 [AEWRAWMainContent]
+Expected Result: All six tests pass.
+P0373 [AEWRAWNumberedList | num=19/lvl=0] || fonts=Courier New
+Enter following commands: git status, git add src tests docs, git commit -m "S2: backend refactor slice with tests" and git push -u origin s2-backend-refactor.
+P0374 [AEWRAWMainContent] || fonts=Courier New
+Expected Result: Git prints branch 's2-backend-refactor' set up to track 'origin/s2-backend-refactor' (illustrative).
+P0375 [AEWRAWNumberedList | num=19/lvl=0] || fonts=Courier New ; COURIER_PUNCT='https://github.com/<your-username>/shoplite-lab'
+Open https://github.com/<your-username>/shoplite-lab, select the s2-backend-refactor branch in the branch menu and click the commit count above the file list.
+P0376 [AEWRAWMainContent]
+Expected Result: GitHub lists the S2 commits from the prompt file to the final refactor slice.
+P0377 [AEWRAWMainContent]
+
+P0378 [AEWRAWMainContent]
+Figure 2.12 shows the metrics of the refactored classes.
+P0379 [AEWRAWMainContent] || IMG Picture 2011 blips=rId20
+
+P0380 [AEWRAWFigureTableCaption]
+Figure 2.12: Code Metrics After the Refactor
+P0381 [AEWRAWMainContent]
+
+P0382 [AEWRAWMainContent] || fonts=Courier New
+In Figure 2.12, the controller actions are small, and the complexity now sits in the pricing and service classes. The Session 1 value for Checkout was 7.
+
+P0383 [AEWRAWMainHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.5Summary
+P0384 [AEWRAWMainContent]
+
+P0385 [AEWRAWBulletList]
+A refactor changes the structure of code while HTTP status codes, redirects, input names, JSON keys and saved data stay the same; a change that alters any of them is a rewrite.
+P0386 [AEWRAWBulletList] || fonts=Courier New
+Running git status before every move and committing after every verified move keeps each change small and lets git restore undo a failed one.
+P0387 [AEWRAWBulletList]
+Visual Studio 2026 commands such as Extract Method, Rename and Extract Interface make mechanical edits safely, guard clauses flatten nested conditions and GitHub Copilot output is only a draft that is compared with the starter code.
+P0388 [AEWRAWBulletList] || fonts=Courier New
+A fat controller is split by moving rules into services such as OrderPricing and OrderService, so the controller only binds input, calls a service and chooses the IActionResult.
+P0389 [AEWRAWBulletList] || fonts=Courier New ; COURIER_PUNCT='Program.cs'|'Program.cs'
+Constructor injection with AddScoped registrations in Program.cs lets classes ask for interfaces such as IOrderPricing, IMailer and IOrderService, while Program.cs alone names the concrete classes.
+P0390 [AEWRAWBulletList] || fonts=Courier New
+A shared helper such as FindWithLinesAsync replaces copied DbContext queries, and Cursor IDE edits to several files are reviewed file by file with unwanted changes rejected.
+P0391 [AEWRAWBulletList] || fonts=Courier New
+Characterization tests built with xUnit and WebApplicationFactory lock status codes and JSON keys before and after a refactor, and a fake mailer proves the email side effect.
+P0392 [AEWRAWBulletList]
+An AI review of the diff finds missed duplicates, and only findings with quoted code that exists, compiles and passes the tests are accepted.
+P0393 [AEWRAWBulletList] || fonts=Courier New
+Code Metrics, the debt register and the pushed s2-backend-refactor branch record the before-and-after maintainability and the history of the work.
+P0394 []
+
+
+P0395 [AEWRAWMainHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.6	Test your knowledge
+P0396 [AEWRAWMainContent]
+
+P0397 [AEWRAWNumberedList | num=20/lvl=0] || fonts=Courier New
+A refactor of OrdersController must keep the result for an unknown order id unchanged. Which status code does the starter return?
+P0398 [AEWRAWAlphabetList | num=21/lvl=0] || fonts=Courier New
+200
+P0399 [AEWRAWAlphabetList | num=21/lvl=0] || fonts=Courier New
+404
+P0400 [AEWRAWAlphabetList | num=21/lvl=0] || fonts=Courier New
+400
+P0401 [AEWRAWAlphabetList | num=21/lvl=0] || fonts=Courier New
+302
+P0402 [AEWRAWMainContent]
+
+P0403 [AEWRAWNumberedList | num=20/lvl=0] || fonts=Courier New
+An AI suggestion renames the action parameter code to couponCode. Why must it be rejected?
+P0404 [AEWRAWAlphabetList | num=22/lvl=0] || fonts=Courier New
+A method cannot have a parameter named code
+P0405 [AEWRAWAlphabetList | num=22/lvl=0]
+The compiler reports an error
+P0406 [AEWRAWAlphabetList | num=22/lvl=0] || fonts=Courier New
+The route changes to /Orders/Coupon
+P0407 [AEWRAWAlphabetList | num=22/lvl=0]
+Model binding reads form values by name, so coupons stop being applied
+P0408 [AEWRAWMainContent]
+
+P0409 [AEWRAWNumberedList | num=20/lvl=0]
+Which shortcut runs Extract Method in Visual Studio 2026?
+P0410 [AEWRAWAlphabetList | num=23/lvl=0]
+Ctrl+R, Ctrl+M
+P0411 [AEWRAWAlphabetList | num=23/lvl=0]
+Ctrl+R, Ctrl+R
+P0412 [AEWRAWAlphabetList | num=23/lvl=0]
+Ctrl+R, Ctrl+I
+P0413 [AEWRAWAlphabetList | num=23/lvl=0]
+Ctrl+Shift+B
+P0414 [AEWRAWMainContent]
+
+P0415 [AEWRAWNumberedList | num=20/lvl=0] || fonts=Courier New
+Which dependency injection lifetime creates one instance of OrderService for each HTTP request?
+P0416 [AEWRAWAlphabetList | num=24/lvl=0]
+Transient
+P0417 [AEWRAWAlphabetList | num=24/lvl=0]
+Singleton
+P0418 [AEWRAWAlphabetList | num=24/lvl=0]
+Scoped
+P0419 [AEWRAWAlphabetList | num=24/lvl=0]
+Static
+P0420 [AEWRAWMainContent]
+
+P0421 [AEWRAWNumberedList | num=20/lvl=0] || fonts=Courier New
+What does WebApplicationFactory<Program> provide in a characterization test?
+P0422 [AEWRAWAlphabetList | num=25/lvl=0]
+A browser window
+P0423 [AEWRAWAlphabetList | num=25/lvl=0]
+A test server that runs the web application inside the test process
+P0424 [AEWRAWAlphabetList | num=25/lvl=0]
+A copy of the SQL Server database
+P0425 [AEWRAWAlphabetList | num=25/lvl=0]
+A debugger session
+P0426 [AEWRAWMainContent]
+
+P0427 [AEWRAWNumberedList | num=20/lvl=0]
+An AI diff review quotes a duplicate method that does not exist in the files. What is the correct response?
+P0428 [AEWRAWAlphabetList | num=26/lvl=0]
+Accept it because the assistant sounds confident
+P0429 [AEWRAWAlphabetList | num=26/lvl=0]
+Rewrite the controller to match it
+P0430 [AEWRAWAlphabetList | num=26/lvl=0]
+Ignore it without a note
+P0431 [AEWRAWAlphabetList | num=26/lvl=0] || fonts=Courier New
+Mark it Rejected and record the reason
+P0432 [AEWRAWMainContent]
+
+P0433 []
+
+
+P0434 [AEWRAWSubHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.6.1 Answers to Test your knowledge
+P0435 [AEWRAWMainContent]
+
+
+--- TABLE 15 ---
+R0: 1 | b
+R1: 2 | d
+R2: 3 | a
+R3: 4 | c
+R4: 5 | b
+R5: 6 | d
+--- END TABLE ---
+
+P0436 [AEWRAWMainContent]
+
+P0437 []
+
+
+P0438 [AEWRAWMainHeading | num=0/lvl=0 | sp before=0 after=None line=None rule=None]
+2.7Try It Yourself
+P0439 [AEWRAWMainContent]
+
+P0440 [AEWRAWMainContent] || fonts=Courier New ; COURIER_PUNCT='ProductsController.cs'|'src/ShopLite.Web/Controllers'
+Task 1: Refactor ProductsController.cs in src/ShopLite.Web/Controllers on a new branch named s2-practice.
+P0441 [AEWRAWNumberedList | num=28/lvl=0] || fonts=Courier New
+Choose one repeated block in the file and run the prompt of Code Snippet 1 in Copilot Chat in Visual Studio 2026 with the move set to Extract Method.
+P0442 [AEWRAWNumberedList | num=28/lvl=0]
+Apply the move with Ctrl+R, Ctrl+M, rename the new method with Ctrl+R, Ctrl+R and commit the change.
+P0443 [AEWRAWNumberedList | num=28/lvl=0] || fonts=Courier New ; COURIER_PUNCT='ProductsController.cs'
+Test: dotnet build succeeds, git diff --stat lists only ProductsController.cs and the three baseline codes of 2.1.1 are unchanged.
+P0444 [AEWRAWMainContent]
+
+P0445 [AEWRAWMainContent]
+Task 2: Add a characterization test for the product list page.
+P0446 [AEWRAWNumberedList | num=29/lvl=0] || fonts=Courier New ; COURIER_PUNCT='ProductsCharacterizationTests.cs'|'tests/ShopLite.Tests'
+Create ProductsCharacterizationTests.cs in tests/ShopLite.Tests with a test class that uses ShopLiteFactory of Code Snippet 8.
+P0447 [AEWRAWNumberedList | num=29/lvl=0] || fonts=Courier New
+Add one [Fact] that requests /Products and asserts the status code that the page returns today.
+P0448 [AEWRAWNumberedList | num=29/lvl=0] || fonts=Courier New
+Test: dotnet test reports every test as passed, including the new one.
+P0449 [AEWRAWMainContent]
+
+P0450 [AEWRAWMainContent] || fonts=Courier New
+Task 3: Review the diff of s2-practice with ChatGPT or Claude.
+P0451 [AEWRAWNumberedList | num=30/lvl=0] || fonts=Courier New
+Run the prompt of Code Snippet 10 on the output of git diff s2-backend-refactor -- src.
+P0452 [AEWRAWNumberedList | num=30/lvl=0] || fonts=Courier New ; COURIER_PUNCT='docs/ai-diff-review.md'
+Verify each row with Edit > Find in Files, build the accepted changes and record every verdict in docs/ai-diff-review.md under the heading ## Practice.
+P0453 [AEWRAWNumberedList | num=30/lvl=0] || fonts=Courier New
+Test: every accepted row quotes code that exists in the files, dotnet test passes and git push -u origin s2-practice succeeds.
+P0454 [AEWRAWMainContent]
+
+
+[SECTION BREAK]
+
+
+===== word/header1.xml =====
+P0001 [Header]
+AI-Assisted Refactoring of C# and ASP.NET Core MVC
+
+
+===== word/footer1.xml =====
+P0001 [Footer] || fonts=Calisto MT
+V 1.0 © Aptech Limited
+
+
+===== word/footnotes.xml =====
+
+
+===== word/endnotes.xml =====

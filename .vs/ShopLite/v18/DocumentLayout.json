@@ -3,6 +3,42 @@
   "WorkspaceRootPath": "C:\\Labs\\ShopLite\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|c:\\labs\\shoplite\\src\\shoplite.web\\controllers\\orderscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|solutionrelative:src\\shoplite.web\\controllers\\orderscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|c:\\labs\\shoplite\\src\\shoplite.web\\services\\orderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|solutionrelative:src\\shoplite.web\\services\\orderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|c:\\labs\\shoplite\\src\\shoplite.web\\services\\throwingmailer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|solutionrelative:src\\shoplite.web\\services\\throwingmailer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|c:\\labs\\shoplite\\src\\shoplite.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|solutionrelative:src\\shoplite.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|c:\\labs\\shoplite\\src\\shoplite.web\\filters\\shopliteexceptionfilter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|solutionrelative:src\\shoplite.web\\filters\\shopliteexceptionfilter.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|c:\\labs\\shoplite\\src\\shoplite.web\\shoplite.web.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|solutionrelative:src\\shoplite.web\\shoplite.web.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{1F6BE20C-5413-471F-971A-81DCEAE38992}|tests\\ShopLite.Tests\\ShopLite.Tests.csproj|c:\\labs\\shoplite\\tests\\shoplite.tests\\checkouttests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{1F6BE20C-5413-471F-971A-81DCEAE38992}|tests\\ShopLite.Tests\\ShopLite.Tests.csproj|solutionrelative:tests\\shoplite.tests\\checkouttests.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|c:\\labs\\shoplite\\src\\shoplite.web\\services\\smtpmailer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|solutionrelative:src\\shoplite.web\\services\\smtpmailer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|c:\\labs\\shoplite\\src\\shoplite.web\\controllers\\api\\ordersapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6F9619FF-8B86-D011-B42D-00C04FC964FF}|src\\ShopLite.Web\\ShopLite.Web.csproj|solutionrelative:src\\shoplite.web\\controllers\\api\\ordersapicontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{1F6BE20C-5413-471F-971A-81DCEAE38992}|tests\\ShopLite.Tests\\ShopLite.Tests.csproj|c:\\labs\\shoplite\\tests\\shoplite.tests\\shoplitefactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{1F6BE20C-5413-471F-971A-81DCEAE38992}|tests\\ShopLite.Tests\\ShopLite.Tests.csproj|solutionrelative:tests\\shoplite.tests\\shoplitefactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -26,11 +62,133 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 6,
           "Children": [
             {
               "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ThrowingMailer.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Services\\ThrowingMailer.cs",
+              "RelativeDocumentMoniker": "src\\ShopLite.Web\\Services\\ThrowingMailer.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Services\\ThrowingMailer.cs",
+              "RelativeToolTip": "src\\ShopLite.Web\\Services\\ThrowingMailer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-23T05:19:30.622Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "ShopLite.Web",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\ShopLite.Web.csproj",
+              "RelativeDocumentMoniker": "src\\ShopLite.Web\\ShopLite.Web.csproj",
+              "ToolTip": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\ShopLite.Web.csproj",
+              "RelativeToolTip": "src\\ShopLite.Web\\ShopLite.Web.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-12-16T06:07:47.676Z",
+              "OwnerCaption": "ShopLite.Web"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "CheckoutTests.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\tests\\ShopLite.Tests\\CheckoutTests.cs",
+              "RelativeDocumentMoniker": "tests\\ShopLite.Tests\\CheckoutTests.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\tests\\ShopLite.Tests\\CheckoutTests.cs",
+              "RelativeToolTip": "tests\\ShopLite.Tests\\CheckoutTests.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T06:03:54.494Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Program.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Program.cs",
+              "RelativeDocumentMoniker": "src\\ShopLite.Web\\Program.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Program.cs",
+              "RelativeToolTip": "src\\ShopLite.Web\\Program.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAABQAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T06:00:16.87Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
               "DocumentIndex": 1,
+              "Title": "OrderService.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Services\\OrderService.cs",
+              "RelativeDocumentMoniker": "src\\ShopLite.Web\\Services\\OrderService.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Services\\OrderService.cs",
+              "RelativeToolTip": "src\\ShopLite.Web\\Services\\OrderService.cs",
+              "ViewState": "AgIAAC8AAAAAAAAAAAAIwEkAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T05:59:43.037Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "SmtpMailer.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Services\\SmtpMailer.cs",
+              "RelativeDocumentMoniker": "src\\ShopLite.Web\\Services\\SmtpMailer.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Services\\SmtpMailer.cs",
+              "RelativeToolTip": "src\\ShopLite.Web\\Services\\SmtpMailer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAuAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T05:58:49.562Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "OrdersController.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Controllers\\OrdersController.cs",
+              "RelativeDocumentMoniker": "src\\ShopLite.Web\\Controllers\\OrdersController.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Controllers\\OrdersController.cs",
+              "RelativeToolTip": "src\\ShopLite.Web\\Controllers\\OrdersController.cs",
+              "ViewState": "AgIAAB8AAAAAAAAAAAAcwDEAAAA7AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T05:22:57.127Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "ShopLiteExceptionFilter.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Filters\\ShopLiteExceptionFilter.cs",
+              "RelativeDocumentMoniker": "src\\ShopLite.Web\\Filters\\ShopLiteExceptionFilter.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Filters\\ShopLiteExceptionFilter.cs",
+              "RelativeToolTip": "src\\ShopLite.Web\\Filters\\ShopLiteExceptionFilter.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAIwCQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-23T05:14:06.345Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "OrdersApiController.cs",
+              "DocumentMoniker": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Controllers\\Api\\OrdersApiController.cs",
+              "RelativeDocumentMoniker": "src\\ShopLite.Web\\Controllers\\Api\\OrdersApiController.cs",
+              "ToolTip": "C:\\Labs\\ShopLite\\src\\ShopLite.Web\\Controllers\\Api\\OrdersApiController.cs",
+              "RelativeToolTip": "src\\ShopLite.Web\\Controllers\\Api\\OrdersApiController.cs",
+              "ViewState": "AgIAABQAAAAAAAAAAAAcwDYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-16T05:16:15.017Z",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
               "Title": "OrdersCharacterizationTests.cs",
               "DocumentMoniker": "C:\\Labs\\ShopLite\\tests\\ShopLite.Tests\\OrdersCharacterizationTests.cs",
               "RelativeDocumentMoniker": "tests\\ShopLite.Tests\\OrdersCharacterizationTests.cs",
@@ -39,26 +197,24 @@
               "ViewState": "AgIAABEAAAAAAAAAAAAmwCAAAAAzAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-16T04:50:42.58Z",
-              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 9,
               "Title": "ShopLiteFactory.cs",
               "DocumentMoniker": "C:\\Labs\\ShopLite\\tests\\ShopLite.Tests\\ShopLiteFactory.cs",
               "RelativeDocumentMoniker": "tests\\ShopLite.Tests\\ShopLiteFactory.cs",
               "ToolTip": "C:\\Labs\\ShopLite\\tests\\ShopLite.Tests\\ShopLiteFactory.cs",
               "RelativeToolTip": "tests\\ShopLite.Tests\\ShopLiteFactory.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAsAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-16T04:50:00.337Z",
-              "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 12,
               "Title": "package.json",
               "DocumentMoniker": "C:\\Labs\\ShopLite\\client\\shoplite-client\\package.json",
               "RelativeDocumentMoniker": "client\\shoplite-client\\package.json",
@@ -71,7 +227,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 11,
               "Title": "order-list.component.ts",
               "DocumentMoniker": "C:\\Labs\\ShopLite\\client\\shoplite-client\\src\\app\\orders\\order-list.component.ts",
               "RelativeDocumentMoniker": "client\\shoplite-client\\src\\app\\orders\\order-list.component.ts",
@@ -80,7 +236,6 @@
               "ViewState": "AgIAABoAAAAAAAAAAAAAACoAAAAoAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
               "WhenOpened": "2026-12-12T06:13:45.783Z",
-              "EditorCaption": "",
               "OwnerCaption": "%3"
             }
           ]

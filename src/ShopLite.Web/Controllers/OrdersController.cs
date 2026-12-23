@@ -41,14 +41,19 @@ public class OrdersController : Controller
 
     [HttpPost]
     public async Task<IActionResult> Checkout(
-         int id, string code)
+            int id, string code)
     {
         var result = await _orders.CheckoutAsync(id, code);
-        if (result == CheckoutOutcome.NotFound)
-            return NotFound();
-        if (result == CheckoutOutcome.Closed)
-            return BadRequest("Closed");
-        return RedirectToAction(nameof(Details), new { id });
+        return result switch
+        {
+            CheckoutOutcome.NotFound => NotFound(),
+            CheckoutOutcome.Closed => BadRequest("Closed"),
+            CheckoutOutcome.AlreadyPaid => Conflict("AlreadyPaid"),
+            CheckoutOutcome.Empty => BadRequest("Empty"),
+            CheckoutOutcome.InvalidCode => BadRequest("InvalidCode"),
+            _ => RedirectToAction(nameof(Details), new { id })
+        };
     }
+
 
 }

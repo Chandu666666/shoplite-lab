@@ -1,0 +1,27 @@
+word/media/image1.png bytes=1413149
+  PNG 1015x677
+word/media/hdphoto1.wdp bytes=186603
+word/media/image2.png bytes=98415
+  PNG 1320x660
+word/media/image3.png bytes=538888
+  PNG 1251x431
+word/media/image4.png bytes=82221
+  PNG 1320x550
+word/media/image5.png bytes=339584
+  PNG 690x487
+word/media/image6.png bytes=405362
+  PNG 766x495
+word/media/image7.png bytes=98933
+  PNG 1320x660
+word/media/image8.png bytes=511704
+  PNG 868x588
+word/media/image9.png bytes=98096
+  PNG 1320x638
+word/media/image10.png bytes=442077
+  PNG 1181x397
+word/media/image11.png bytes=86249
+  PNG 1320x550
+word/media/image12.png bytes=76669
+  PNG 1320x715
+word/media/image13.png bytes=482819
+  PNG 1114x584

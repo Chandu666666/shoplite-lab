@@ -1,0 +1,28 @@
+Normal | Normal | based= | font= | 
+Heading1 | heading 1 | based=Normal | font= | line=None rule=None before=240 after=0
+Heading2 | heading 2 | based=Normal | font= | line=None rule=None before=40 after=0
+TableNormal | Normal Table | based= | font= | 
+NoList | No List | based= | font= | 
+AEWRAWSessionHeading | AEWRAW_Session_Heading | based=Normal | font=Bell MT | line=240 rule=auto before=None after=0
+AEWRAWObjectiveHeading | AEWRAW_ObjectiveHeading | based= | font=Bell MT | line=240 rule=auto before=None after=0
+AEWRAWBulletList | AEWRAW_Bullet_List | based= | font=Bell MT | line=240 rule=auto before=None after=0
+AEWRAWMainHeading | AEWRAW_MainHeading | based=Heading1 | font=Bell MT | line=240 rule=auto before=None after=None
+AEWRAWSubHeading | AEWRAW_SubHeading | based=Heading2 | font=Bell MT | line=240 rule=auto before=None after=None
+AEWRAWFigureTableCaption | AEWRAW_Figure/TableCaption | based= | font=Bell MT | line=240 rule=auto before=None after=0
+AEWRAWSecondLevelNumberBullet | AEWRAW_SecondLevelNumberBullet | based=List | font=Bell MT | line=240 rule=auto before=None after=0
+AEWRAWSub-Bullets | AEWRAW_Sub-Bullets | based=AEWRAWBulletList | font= | 
+AEWRAWSecondLevelNumberBulletChar | AEWRAW_SecondLevelNumberBullet Char | based=DefaultParagraphFont | font=Bell MT | 
+ListTable3-Accent5 | List Table 3 Accent 5 | based=TableNormal | font=Calibri | line=240 rule=auto before=None after=0
+AEWRAWSessionHeadingChar | AEWRAW_Session_Heading Char | based=DefaultParagraphFont | font=Bell MT | 
+AEWRAWNumberedList | AEWRAW_Numbered List | based=List | font=Bell MT | line=240 rule=auto before=None after=0
+AEWRAWNumberedListChar | AEWRAW_Numbered List Char | based=DefaultParagraphFont | font=Bell MT | 
+AEWRAWCodeSnippets | AEWRAW_Code_Snippets | based=Normal | font=Courier New | line=240 rule=auto before=None after=0
+AEWRAWCodeSnippetsChar | AEWRAW_Code_Snippets Char | based=DefaultParagraphFont | font=Courier New | 
+AEWRAWAlphabetList | AEWRAW_Alphabet List | based=AEWRAWSecondLevelNumberBullet | font= | 
+AEWRAWAlphabetListChar | AEWRAW_Alphabet List Char | based=AEWRAWSecondLevelNumberBulletChar | font=Bell MT | 
+List | List | based=Normal | font= | 
+ListNumber | List Number | based=Normal | font= | 
+ListNumber2 | List Number 2 | based=Normal | font= | 
+Heading1Char | Heading 1 Char | based=DefaultParagraphFont | font= | 
+Heading2Char | Heading 2 Char | based=DefaultParagraphFont | font= | 
+ListTable3-Accent6 | List Table 3 Accent 6 | based=TableNormal | font= | line=240 rule=auto before=None after=0

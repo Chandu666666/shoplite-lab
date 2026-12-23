@@ -1,4 +1,4 @@
-
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { OrderRow, OrderService } from './order.service';
@@ -16,17 +16,22 @@ export class OrderListComponent implements OnInit {
 
     orders: OrderRow[] = [];
     error = '';
-    ngOnInit(): void {
-        this.orderService.getOrders().subscribe({
-            next: (rows) => {
-                this.orders = rows;
-                this.cdr.markForCheck();
-            },
-            error: (err) => {
-                console.error('Orders API error:', err);
-                this.error = 'Could not load orders. Check that the API is running.';
-                this.cdr.markForCheck();
-            },
-        });
-    }
+ngOnInit(): void {
+    this.orderService.getOrders().subscribe({
+      next: (rows) => {
+        this.orders = rows;
+        if (rows.length === 0) {
+          this.error = 'No orders yet.';
+        }
+      },
+      error: (err: HttpErrorResponse) => {
+        console.error('Orders request failed', err);
+        const reason = err.status === 0
+          ? 'Server not reachable.'
+          : `Status ${err.status}.`;
+        this.error = `Could not load orders. ${reason}`;
+      },
+    });
+  }
+
 }
